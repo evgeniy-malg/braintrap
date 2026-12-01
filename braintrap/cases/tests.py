@@ -1,3 +1,5 @@
-from django.test import TestCase
+__all__ = ()
 
-# Create your tests here.
+
+def __dir__():
+    return __all__

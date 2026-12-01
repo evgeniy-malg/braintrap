@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 79
+exclude = .git,__pycache__,.venv,venv,migrations,manage.py
+import-order-style = google
+application-import-names = braintrap,cases,homepage,stats,traps,users
+inline-quotes = '

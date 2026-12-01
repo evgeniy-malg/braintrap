@@ -1,0 +1,27 @@
+stages:
+  - lint
+  - test
+
+flake8:
+  stage: lint
+  image: python:3.13
+  before_script:
+    - pip install -r requirements/test.txt
+  script:
+    - flake8 --verbose .
+
+black:
+  stage: lint
+  image: registry.gitlab.com/pipeline-components/black:latest
+  script:
+    - black --check --verbose -- .
+
+django:
+  stage: test
+  image: python:3.11
+  before_script:
+    - pip install -r requirements/test.txt
+  script:
+    - cd braintrap
+    - python3 manage.py makemigrations --check --dry-run
+    - python3 manage.py test

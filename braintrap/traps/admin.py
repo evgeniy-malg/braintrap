@@ -1,3 +1,5 @@
-from django.contrib import admin
+__all__ = ()
 
-# Register your models here.
+
+def __dir__():
+    return __all__

@@ -1,3 +1,5 @@
-from django.shortcuts import render
+__all__ = ()
 
-# Create your views here.
+
+def __dir__():
+    return __all__

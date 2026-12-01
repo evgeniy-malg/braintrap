@@ -1,3 +1,5 @@
-from django.db import models
+__all__ = ()
 
-# Create your models here.
+
+def __dir__():
+    return __all__
