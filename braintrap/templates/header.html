@@ -1,0 +1,59 @@
+{% load static %}
+<header>
+  <nav>
+    <div class="container">
+      <div class="row justify-content-between">
+        <div class="col-3">
+          <a href="/">
+            <p><img src="{% static 'images/favicon/favicon-32x32.png' %}" alt="Логотип нашей компании"/></p>
+          </a>
+        </div>
+        <div class="col-7">
+          {% with request.resolver_match.view_name as view_name %}
+          <ul class="nav nav-pills">
+            <li class="nav-item">
+              <a class="nav-link {% if view_name == 'traps:list' %}active disabled{% endif %}" href="{% url 'traps:list' %}">Ловушки</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if view_name == 'cases:list' %}active disabled{% endif %}" href="{% url 'cases:list' %}">Дела</a>
+            </li>
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a class="nav-link {% if view_name == 'stats:profile' %}active disabled{% endif %}" href="{% url 'stats:profile' %}">Профиль</a>
+              </li>
+            {% endif %}
+            <li>
+              {% if user.is_superuser %}
+                <a class="nav-link {% if view_name == 'admin:index' %}active disabled{% endif %}" href="{% url 'admin:index' %}">
+                  Админка
+                </a>
+              {% endif %}
+            </li>
+          </ul>
+        </div>
+        <div class="col-2">
+          {% if user.is_authenticated %}
+            <div class="dropdown">
+              <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ user.username }}
+              </button>
+              <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                <li><a class="dropdown-item" href="{% url 'stats:profile' %}">Профиль</a></li>
+                <li><a class="dropdown-item" href="{% url 'users:logout' %}">Выйти</a></li>
+              </ul>
+            </div>
+            <p>
+              <a class="navbar-brand" href="{% static 'users:logout' %}">{{ user.username }}</a>
+            </p>
+          {% else %}
+            <p>
+              <a class="btn btn-primary" href="{% static 'users:signup' %}">Зарегистрироваться</a>
+              <a class="btn btn-success" href="{% static 'users:login' %}">Войти</a>
+            </p>
+          {% endif %}
+        </div>
+      </div>
+      {% endwith %}
+    </div>
+  </nav>
+</header>
