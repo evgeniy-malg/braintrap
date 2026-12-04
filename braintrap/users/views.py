@@ -7,12 +7,16 @@ from cases.models import Verdict
 
 
 def get_rank(solved_count: int) -> str:
+
     if solved_count >= 15:
         return 'Шерлок'
+
     if solved_count >= 7:
         return 'Детектив'
+
     if solved_count >= 3:
         return 'Следователь'
+
     return 'Стажёр'
 
 
