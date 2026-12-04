@@ -8,6 +8,6 @@ def __dir__():
 
 
 def start(request):
-    template = "main.html"
+    template = 'main.html'
     print(template)
     return django.shortcuts.render(request, template)
