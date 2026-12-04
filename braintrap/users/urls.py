@@ -8,6 +8,7 @@ from users import views
 def __dir__():
     return __all__
 
+
 app_name = 'users'
 
 urlpatterns = [

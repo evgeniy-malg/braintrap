@@ -1,0 +1,29 @@
+header {
+  position: sticky;
+  top: 0;
+  background-color: #03366a;
+  box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.2);
+  padding: 10px;
+}
+
+a {
+  font-size: 18px;
+  color: white;
+  text-decoration: none;
+}
+
+a:visited {
+  text-decoration: none;
+}
+
+.nav-link {
+  color: white;
+}
+
+.nav-link:hover {
+  color: lightgray;
+}
+
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+  background-color: #222bdf;
+}

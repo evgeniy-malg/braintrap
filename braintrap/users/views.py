@@ -6,6 +6,10 @@ from django.shortcuts import render
 from cases.models import Verdict
 
 
+def __dir__():
+    return __all__
+
+
 def get_rank(solved_count: int) -> str:
 
     if solved_count >= 15:
@@ -34,15 +38,3 @@ def profile_view(request):
         'solved_count': solved_count,
     }
     return render(request, 'users/profile.html', context)
-
-import django.shortcuts
-
-
-def __dir__():
-    return __all__
-
-
-def start(request):
-    template = 'main.html'
-    print(template)
-    return django.shortcuts.render(request, template)
