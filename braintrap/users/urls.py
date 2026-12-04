@@ -12,6 +12,5 @@ def __dir__():
 app_name = 'users'
 
 urlpatterns = [
-    path('', views.start, name='home'),
     path('profile/', views.profile_view, name='profile'),
 ]
