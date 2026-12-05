@@ -28,3 +28,15 @@ class UserCreationForm(
             User.email.field.name,
             User.username.field.name,
         )
+
+
+class UserLoginForm(
+    BootstrapFormMixin,
+    django.contrib.auth.forms.UserCreationForm,
+):
+    class Meta(django.contrib.auth.forms.UserCreationForm.Meta):
+        model = User
+        fields = (
+            User.email.field.name,
+            User.username.field.name,
+        )

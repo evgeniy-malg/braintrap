@@ -13,11 +13,11 @@
               <a class="nav-link {% if view_name == '' %}active disabled{% endif %}" href="#">Ловушки</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if view_name == '' %}active disabled{% endif %}" href="#">Дела</a>
+              <a class="nav-link {% if view_name == 'cases:list' %}active disabled{% endif %}" href="{% url 'cases:list' %}">Дела</a>
             </li>
             {% if user.is_authenticated %}
               <li class="nav-item">
-                <a class="nav-link {% if view_name == '' %}active disabled{% endif %}" href="#">Профиль</a>
+                <a class="nav-link {% if view_name == 'stats:profile' %}active disabled{% endif %}" href="{% url 'stats:profile' %}">Профиль</a>
               </li>
             {% endif %}
             <li>
@@ -31,24 +31,19 @@
         </div>
         <div class="col-3">
           {% if user.is_authenticated %}
-            {% comment %}
             <div class="dropdown">
               <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 {{ user.username }}
               </button>
               <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="#">Профиль</a></li>
-                <li><a class="dropdown-item" href="#">Выйти</a></li>
+                <li><a class="dropdown-item" href="{% url 'stats:profile' %}">Профиль</a></li>
+                <li><a class="dropdown-item" href="{% url 'users:logout' %}">Выйти</a></li>
               </ul>
             </div>
-            <p>
-              <a class="navbar-brand" href="#">{{ user.username }}</a>
-            </p>
-            {% endcomment %}
           {% else %}
             <p>
-              <a class="btn btn-primary" href="#">Зарегистрироваться</a>
-              <a class="btn btn-success" href="#">Войти</a>
+              <a class="btn btn-primary" href="{% url 'users:signup' %}">Зарегистрироваться</a>
+              <a class="btn btn-success" href="{% url 'users:login' %}">Войти</a>
             </p>
           {% endif %}
         </div>
