@@ -50,6 +50,7 @@ class OptionInline(admin.TabularInline):
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'icon', 'description')
 
+
 @admin.register(Case)
 class CaseAdmin(admin.ModelAdmin):
     list_display = ('title', 'category', 'is_published')
