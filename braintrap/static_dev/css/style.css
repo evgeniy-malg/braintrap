@@ -14,14 +14,36 @@ header a {
 
 a:visited {
   text-decoration: none;
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap');
+
+body {
+    min-height: 100vh;
+    color: #ecebe6;
+    background-color: #2f3236;
+    background-image: url('../images/chalkboard.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
 }
 
 .nav-link {
   color: white;
+.page-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
 }
 
 .nav-link:hover {
   color: lightgray;
+.page-subtitle {
+    color: #c3c6cc;
+    font-size: 1.4rem;
+    font-weight: 500;
+    margin-bottom: 2.5rem;
 }
 
 .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
@@ -40,25 +62,60 @@ a:visited {
   border-radius: 12px;
   box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.2);
   background-color: #555;
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 3rem;
+}
+
+.category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 210px;
+    min-height: 56px;
+    padding: 0.5rem 1.2rem 0.5rem 0.9rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    color: #ecebe6;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 p, h1, h2, h3, h4, h5, h6 {
   color: #EEE;
+.category-pill:hover {
+    border-color: #f2c94c;
+    color: #ecebe6;
 }
 
 label.form-control {
   background-color: #777;
   border-color: #333;
   outline-color: 333;
+.category-pill.active {
+    background-color: #f2c94c;
+    border-color: #f2c94c;
+    color: #2b2f36;
+    font-weight: 700;
 }
 
 .btn btn-primary mt-3 {
   background-color: #777;
   color: #12ff12;
+.category-icon {
+    flex-shrink: 0;
+    width: 1.7rem;
+    height: 1.7rem;
 }
 
 input::placeholder{
   color: #f00;
+.category-name {
+    line-height: 1.2;
 }
 
 .item-card-login {
@@ -73,4 +130,131 @@ input::placeholder{
   border-radius: 12px;
   box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.2);
   background-color: #555;
+.case-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem 1.75rem 1.75rem;
+    color: #2b2418;
+    background-color: #e8dcc0;
+    background-image: url('../images/paper.jpg');
+    background-size: cover;
+    background-position: center;
+    border: 1px solid #cbb994;
+    border-radius: 32px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s;
+    animation: card-appear 0.5s ease-out backwards;
+}
+
+.case-card:hover {
+    transform: translateY(-10px) rotate(-0.8deg);
+}
+
+@keyframes card-appear {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.case-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.case-number {
+    padding: 0.25rem 0.9rem;
+    background-color: #f2c94c;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    color: #2b2418;
+    font-weight: 700;
+    transform: rotate(-5deg);
+}
+
+.case-icon {
+    flex-shrink: 0;
+    width: 1.9rem;
+    height: 1.9rem;
+    color: #8a7346;
+    opacity: 0.75;
+}
+
+.case-title {
+    font-family: 'Unbounded', sans-serif;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.case-statement {
+    color: #4a3f2c;
+    margin-bottom: 1.5rem;
+}
+
+.case-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+.case-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #6b5d43;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.case-category-icon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+.case-start {
+    flex-shrink: 0;
+    padding: 0.5rem 1.2rem;
+    background-color: #f2c94c;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 #c9a227;
+    color: #2b2418;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.case-start:hover {
+    color: #2b2418;
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 #c9a227;
+}
+
+.case-solved {
+    flex-shrink: 0;
+    padding: 0.45rem 1.1rem;
+    border: 1.5px solid #2e7d4f;
+    border-radius: 999px;
+    color: #2e7d4f;
+    font-weight: 700;
+}
+
+.title-icon {
+    width: 3.2rem;
+    height: 3.2rem;
+    margin-left: 0.5rem;
+    color: #ecebe6;
+    vertical-align: middle;
 }
