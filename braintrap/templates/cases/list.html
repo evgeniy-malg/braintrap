@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Дела{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Дела</h1>
+
+    {% for case in cases %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h5 class="card-title">{{ case.title }}</h5>
+                {% if case.id in solved %}
+                <span class="badge bg-success">решено</span>
+                {% endif %}
+            </div>
+            <p class="card-text">{{ case.statement|truncatechars:150 }}</p>
+        </div>
+    </div>
+    {% empty %}
+    <p>Дел пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
