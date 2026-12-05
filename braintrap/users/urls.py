@@ -1,6 +1,6 @@
 __all__ = ('app_name', 'urlpatterns')
 
-from django.contrib.auth.views import LogoutView, LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from users import views

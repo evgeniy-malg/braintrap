@@ -2,34 +2,31 @@
 <header>
   <nav>
     <div class="container">
-      <div class="row justify-content-between">
-        <div class="col-2">
-          <a href="#"><img src="{% static 'images/favicon/favicon.ico' %}" alt="Логотип BrainTrap"/></a>
-        </div>
-        <div class="col-7">
+      <div class="row justify-content-center">
+        <div class="col-6">
           {% with request.resolver_match.view_name as view_name %}
           <ul class="nav nav-pills">
             <li class="nav-item">
-              <a class="nav-link {% if view_name == '' %}active disabled{% endif %}" href="#">Ловушки</a>
+              <a class="link {% if view_name == '' %}active disabled{% endif %}" href="#">Ловушки</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if view_name == 'cases:list' %}active disabled{% endif %}" href="{% url 'cases:list' %}">Дела</a>
+              <a class="link {% if view_name == 'cases:list' %}active disabled{% endif %}" href="{% url 'cases:list' %}">Дела</a>
             </li>
             {% if user.is_authenticated %}
               <li class="nav-item">
-                <a class="nav-link {% if view_name == 'stats:profile' %}active disabled{% endif %}" href="{% url 'stats:profile' %}">Профиль</a>
+                <a class="link {% if view_name == 'stats:profile' %}active disabled{% endif %}" href="{% url 'stats:profile' %}">Профиль</a>
               </li>
             {% endif %}
             <li>
               {% if user.is_superuser %}
-                <a class="nav-link {% if view_name == 'admin:index' %}active disabled{% endif %}" href="{% url 'admin:index' %}">
+                <a class="link {% if view_name == 'admin:index' %}active disabled{% endif %}" href="{% url 'admin:index' %}">
                   Админка
                 </a>
               {% endif %}
             </li>
           </ul>
         </div>
-        <div class="col-3">
+        <div class="col-6">
           {% if user.is_authenticated %}
             <div class="dropdown">
               <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -41,10 +38,14 @@
               </ul>
             </div>
           {% else %}
-            <p>
-              <a class="btn btn-primary" href="{% url 'users:signup' %}">Зарегистрироваться</a>
-              <a class="btn btn-success" href="{% url 'users:login' %}">Войти</a>
-            </p>
+          <ul class="nav nav-pills">
+            <li class="nav-item">
+              <a class="login-button" href="{% url 'users:signup' %}">Зарегистрироваться</a>
+            </li>
+            <li class="nav-item">
+              <a class="login-button" href="{% url 'users:login' %}">Войти</a>
+            </li>
+          </ul>
           {% endif %}
         </div>
       </div>
