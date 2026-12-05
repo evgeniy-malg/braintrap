@@ -3,16 +3,43 @@ from django.db import models
 
 from traps.models import Trap
 
-__all__ = ('Case', 'Option', 'Verdict')
+__all__ = ('Case', 'Category', 'Option', 'Verdict')
 
 
 def __dir__():
     return __all__
 
 
+class Category(models.Model):
+    icon = models.CharField(
+        'иконка',
+        max_length=50,
+        blank=True,
+        default='',
+        help_text='Название иконки с lucide.dev',
+    )
+    name = models.CharField('название', max_length=100, unique=True)
+    description = models.CharField('темы', max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = 'категория'
+        verbose_name_plural = 'категории'
+        ordering = ('id',)
+
+    def __str__(self):
+        return self.name
+
+
 class Case(models.Model):
     title = models.CharField('название', max_length=150)
     statement = models.TextField('заявление')
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        null=True,
+        related_name='cases',
+        verbose_name='категория',
+    )
     is_published = models.BooleanField('опубликовано', default=True)
 
     class Meta:
