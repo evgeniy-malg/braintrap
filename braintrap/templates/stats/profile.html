@@ -3,18 +3,105 @@
 {% block title %}Профиль — {{ callsign }}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <h1 class="h5 border-bottom pb-2 mb-3">Личное дело</h1>
+<h1>Личное дело</h1>
 
-    <dl class="row mb-0">
-        <dt class="col-sm-5 text-muted fw-normal">Позывной</dt>
-        <dd class="col-sm-7 fw-semibold">{{ callsign }}</dd>
+<p>Позывной: {{ callsign }}</p>
+<p>Звание: {{ rank }}</p>
+<p>Решено дел: {{ total_count }}</p>
+<p>Раскрыто верно: {{ solved_count }}</p>
+<p>Точность: {{ accuracy }}%</p>
 
-        <dt class="col-sm-5 text-muted fw-normal">Звание</dt>
-        <dd class="col-sm-7 fw-semibold">{{ rank }}</dd>
+<h2>Устойчивость к ловушкам</h2>
+<svg id="radarChart" viewBox="0 0 900 440" style="width: 100%; max-width: 900px; height: auto;"></svg>
 
-        <dt class="col-sm-5 text-muted fw-normal">Раскрыто дел</dt>
-        <dd class="col-sm-7 mb-0">{{ solved_count }}</dd>
-    </dl>
-</div>
+<ul>
+  {% for trap in trap_stats %}
+    <li>{{ trap.name }}: {{ trap.resistance }}% (попался {{ trap.caught }} из {{ trap.shown }})</li>
+  {% endfor %}
+</ul>
+
+{{ trap_stats|json_script:"trap-stats-data" }}
+<script>
+  const trapData = JSON.parse(document.getElementById('trap-stats-data').textContent);
+  const svg = document.getElementById('radarChart');
+
+  if (svg && trapData.length >= 3) {
+    const cx = 450;
+    const cy = 210;
+    const maxR = 130;
+    const count = trapData.length;
+    const ns = 'http://' + 'www.w3.org/2000/svg';
+
+    const createEl = (tag, attrs) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    };
+
+    [0.25, 0.5, 0.75, 1].forEach(level => {
+      const pts = trapData.map((_, i) => {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const r = maxR * level;
+        return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+      }).join(' ');
+      svg.appendChild(createEl('polygon', {
+        points: pts,
+        fill: 'none',
+        stroke: '#ccc',
+        'stroke-width': '1'
+      }));
+    });
+
+    trapData.forEach((item, i) => {
+      const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      const x = cx + maxR * Math.cos(angle);
+      const y = cy + maxR * Math.sin(angle);
+
+      svg.appendChild(createEl('line', {
+        x1: cx, y1: cy, x2: x, y2: y,
+        stroke: '#ccc',
+        'stroke-width': '1'
+      }));
+
+      const lx = cx + (maxR + 18) * Math.cos(angle);
+      const ly = cy + (maxR + 18) * Math.sin(angle);
+      const label = createEl('text', {
+        x: lx,
+        y: ly,
+        'font-size': '11',
+        'font-family': 'sans-serif',
+        'dominant-baseline': 'middle',
+        'text-anchor': Math.cos(angle) > 0.1 ? 'start' : (Math.cos(angle) < -0.1 ? 'end' : 'middle')
+      });
+      label.textContent = `${item.name} (${item.resistance}%)`;
+      svg.appendChild(label);
+    });
+
+    const dataPts = trapData.map((item, i) => {
+      const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      const r = maxR * (item.resistance / 100);
+      return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+    }).join(' ');
+
+    svg.appendChild(createEl('polygon', {
+      points: dataPts,
+      fill: 'rgba(54, 162, 235, 0.3)',
+      stroke: 'rgb(54, 162, 235)',
+      'stroke-width': '2'
+    }));
+
+    trapData.forEach((item, i) => {
+      const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+      const r = maxR * (item.resistance / 100);
+      svg.appendChild(createEl('circle', {
+        cx: cx + r * Math.cos(angle),
+        cy: cy + r * Math.sin(angle),
+        r: '4',
+        fill: 'rgb(54, 162, 235)'
+      }));
+    });
+  }
+</script>
 {% endblock %}
