@@ -107,6 +107,6 @@ STATIC_ROOT = BASE_DIR / 'static'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = '/auth/login/'
-LOGIN_REDIRECT_URL = '/auth/profile/'
-LOGOUT_REDIRECT_URL = '/auth/login/'
+LOGIN_URL = '/users/login/'
+LOGIN_REDIRECT_URL = '/stats/profile/'
+LOGOUT_REDIRECT_URL = '/users/login/'

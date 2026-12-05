@@ -1,40 +1,24 @@
-__all__ = ('get_rank', 'profile_view')
+__all__ = ()
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-
-from cases.models import Verdict
+import django
+import django.urls
+import users.forms
 
 
 def __dir__():
     return __all__
 
 
-def get_rank(solved_count: int) -> str:
+def signup(request):
+    form = users.forms.UserCreationForm(request.POST or None)
+    context = {"form": form}
 
-    if solved_count >= 15:
-        return 'Шерлок'
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        user.save()
 
-    if solved_count >= 7:
-        return 'Детектив'
+        return django.shortcuts.redirect(django.urls.reverse("stats:profile"))
 
-    if solved_count >= 3:
-        return 'Следователь'
-
-    return 'Стажёр'
-
-
-@login_required
-def profile_view(request):
-    user = request.user
-    solved_count = Verdict.objects.filter(
-        user=user,
-        option__is_correct=True,
-    ).count()
-
-    context = {
-        'callsign': user.username,
-        'rank': get_rank(solved_count),
-        'solved_count': solved_count,
-    }
-    return render(request, 'users/profile.html', context)
+    return django.shortcuts.render(request, "users/signup.html", context)

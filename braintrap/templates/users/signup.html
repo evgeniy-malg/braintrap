@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock title %}
+{% block content %}
+<br>
+<br>
+<div class="item-card-signup">
+  <h1>Регистрация</h1>
+	<form method="post" action="{% url 'users:signup' %}">
+ 	{% csrf_token %}
+ 	{% if message %}
+       <div class="alert alert-danger" role="alert">{{ message }}</div>
+    {% endif %}
+    <p>
+      {{ form.username.label }}<br>
+      <label class="form-control">{{ form.username }}</label><br>
+      {% for error in form.username.errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      {% endfor %}
+    </p>
+    <p>
+      {{ form.email.label }}<br>
+      <label class="form-control">{{ form.email }}</label><br>
+      {% for error in form.email.errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      {% endfor %}
+    </p>
+    <p>
+      {{ form.password1.label }}<br>
+      <label class="form-control">{{ form.password1 }}</label><br>
+      {% for error in form.password1.errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      {% endfor %}
+    </p>
+    <p>
+      {{ form.password2.label }}<br>
+      <label class="form-control">{{ form.password2 }}</label><br>
+      {% for error in form.password2.errors %}
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      {% endfor %}
+    </p>
+  	<button type="submit" class="btn btn-primary mt-3">Зарегистрироваться</button>
+  </form>
+</div>
+{% endblock content %}

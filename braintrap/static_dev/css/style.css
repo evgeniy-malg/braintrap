@@ -6,7 +6,7 @@ header {
   padding: 10px;
 }
 
-a {
+header a {
   font-size: 18px;
   color: white;
   text-decoration: none;
@@ -26,4 +26,37 @@ a:visited {
 
 .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
   background-color: #222bdf;
+}
+
+.item-card-signup {
+  display: flex;
+  flex-direction: column;
+  width: 440px;
+  padding: 20px;
+  margin-bottom: 35px;
+  justify-self: center;
+  justify-items: center;
+  align-items: center;
+  border-radius: 12px;
+  box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.2);
+  background-color: #555;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+  color: #EEE;
+}
+
+label.form-control {
+  background-color: #777;
+  border-color: #333;
+  outline-color: 333;
+}
+
+.btn btn-primary mt-3 {
+  background-color: #777;
+  color: #12ff12;
+}
+
+input::placeholder{
+  color: #f00;
 }
