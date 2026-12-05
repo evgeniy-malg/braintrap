@@ -4,17 +4,16 @@
 {% block content %}
 <br>
 <br>
-<div class="item-card-login">
   <h1>Вход</h1>
-  <form method="post" action="{% url 'users:signup' %}">
+  <form method="post" action="{% url 'users:login' %}">
  	{% csrf_token %}
  	{% if message %}
        <div class="alert alert-danger" role="alert">{{ message }}</div>
     {% endif %}
     <p>
-      {{ form.email.label }}<br>
-      <label class="form-control">{{ form.email }}</label><br>
-      {% for error in form.email.errors %}
+      {{ form.username.label }}<br>
+      <label class="form-control">{{ form.username }}</label><br>
+      {% for error in form.username.errors %}
         <div class="alert alert-danger" role="alert">
           {{ error }}
         </div>
@@ -22,8 +21,8 @@
     </p>
     <p>
       {{ form.password.label }}<br>
-      <label class="form-control">{{ form.password1 }}</label><br>
-      {% for error in form.password1.errors %}
+      <label class="form-control">{{ form.password }}</label><br>
+      {% for error in form.password.errors %}
         <div class="alert alert-danger" role="alert">
           {{ error }}
         </div>
@@ -31,5 +30,4 @@
     </p>
   	<button type="submit" class="btn btn-primary mt-3">Войти</button>
   </form>
-</div>
 {% endblock content %}
