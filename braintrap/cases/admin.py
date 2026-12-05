@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
 
-from cases.models import Case, Option, Verdict
+from cases.models import Case, Category, Option, Verdict
 
 __all__ = ()
 
@@ -46,10 +46,16 @@ class OptionInline(admin.TabularInline):
     max_num = 4
 
 
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'icon', 'description')
+
+
 @admin.register(Case)
 class CaseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'is_published')
+    list_display = ('title', 'category', 'is_published')
     list_editable = ('is_published',)
+    list_filter = ('category',)
     inlines = (OptionInline,)
 
 
