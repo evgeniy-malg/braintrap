@@ -1,10 +1,10 @@
 __all__ = ()
 
+from django.contrib.auth import login
 import django.shortcuts
 import django.urls
 
 import users.forms
-from django.contrib.auth import login
 
 
 def __dir__():
