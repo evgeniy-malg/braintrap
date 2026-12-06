@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Дела{% endblock %}
+
+{% block content %}
+<h1>Ловушки</h1>
+<div class="container">
+  <div class="row">
+    {% for item in item_list %}
+
+    {% empty %}
+      <p>Здесь пока ничего нет</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
