@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Дела{% endblock %}
 
@@ -43,10 +44,17 @@
                         {{ case.category.name }}
                     </span>
                     {% endif %}
-                    {% if case.id in solved %}
-                    <span class="case-solved">Раскрыто ✓</span>
+
+                    {% if case.id in correct %}
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-verified.png' %}" alt="Раскрыто верно" class="case-stamp">
+                    </a>
+                    {% elif case.id in wrong %}
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-false.png' %}" alt="Раскрыто неверно" class="case-stamp">
+                    </a>
                     {% else %}
-                    <a href="#" class="case-start">Раскрыть →</a>
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-start">Раскрыть →</a>
                     {% endif %}
                 </div>
             </div>
