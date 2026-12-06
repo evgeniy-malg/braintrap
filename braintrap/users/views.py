@@ -4,6 +4,7 @@ import django.shortcuts
 import django.urls
 
 import users.forms
+from django.contrib.auth import login
 
 
 def __dir__():
@@ -18,6 +19,8 @@ def signup(request):
         user = form.save()
         user.is_active = True
         user.save()
+
+        login(request, user)
 
         return django.shortcuts.redirect(django.urls.reverse('stats:profile'))
 

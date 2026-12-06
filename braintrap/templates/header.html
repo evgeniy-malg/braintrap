@@ -1,13 +1,13 @@
 {% load static %}
 <header>
   <nav>
-    <div class="container">
+    <div class="trap_grid_container">
       <div class="row justify-content-center">
         <div class="col-6">
           {% with request.resolver_match.view_name as view_name %}
           <ul class="nav nav-pills">
             <li class="nav-item">
-              <a class="link {% if view_name == '' %}active disabled{% endif %}" href="#">Ловушки</a>
+              <a class="link {% if view_name == 'traps:list' %}active disabled{% endif %}" href="{% url 'traps:list' %}">Ловушки</a>
             </li>
             <li class="nav-item">
               <a class="link {% if view_name == 'cases:list' %}active disabled{% endif %}" href="{% url 'cases:list' %}">Дела</a>
@@ -28,15 +28,15 @@
         </div>
         <div class="col-6">
           {% if user.is_authenticated %}
-            <div class="dropdown">
-              <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                {{ user.username }}
-              </button>
-              <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="{% url 'stats:profile' %}">Профиль</a></li>
-                <li><a class="dropdown-item" href="{% url 'users:logout' %}">Выйти</a></li>
+              <ul class="nav nav-pills">
+                <li class="nav-item"><a class="login-button" href="{% url 'stats:profile' %}">Профиль</a></li>
+                <li class="nav-item">
+                  <form method="post" action="{% url 'users:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="login-button">Выйти</button>
+                  </form>
+                </li>
               </ul>
-            </div>
           {% else %}
           <ul class="nav nav-pills">
             <li class="nav-item">

@@ -5,12 +5,20 @@
 {% block content %}
 <h1>Ловушки</h1>
 <div class="container">
-  <div class="row">
-    {% for item in item_list %}
-
+    <div class="row">
+    {% for trap in traps %}
+      <div class="col-12">
+        <div class="trap-card">
+          <details id="faq-item">
+            <summary><h2>{{ trap.name }}</h2></summary>
+            <p>{{ trap.description }}</p>
+          </details>
+        </div>
+      </div>
     {% empty %}
       <p>Здесь пока ничего нет</p>
     {% endfor %}
+    </div>
   </div>
 </div>
 {% endblock %}

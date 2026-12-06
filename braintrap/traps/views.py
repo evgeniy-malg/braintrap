@@ -11,7 +11,7 @@ def __dir__():
 
 @login_required
 def traps_list(request):
-    traps = traps_models.objects.all()
+    traps = traps_models.Trap.objects.all()
     context = {
         "traps": traps,
     }
