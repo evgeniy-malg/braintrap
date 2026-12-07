@@ -5,11 +5,14 @@
 
 {% block content %}
 <div class="container py-5">
-    <h1 class="page-title">
-        Дела
-        <i data-lucide="fingerprint" class="title-icon"></i>
-    </h1>
-    <p class="page-subtitle">Выбери дело. Найди ловушку. Не дай себя обмануть.</p>
+    <div class="page-head">
+        <h1 class="page-title">
+            Дела
+            <i data-lucide="folder-open" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Выбери дело. Найди ловушку. Не дай себя обмануть.</p>
+        {% include 'includes/decor.html' %}
+    </div>
 
     <div class="categories">
         <a href="{% url 'cases:list' %}" class="category-pill {% if not current %}active{% endif %}">
@@ -65,8 +68,4 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>
-    lucide.createIcons();
-</script>
 {% endblock %}

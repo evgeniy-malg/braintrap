@@ -10,6 +10,13 @@ def __dir__():
 class Trap(models.Model):
     name = models.CharField('название', max_length=100, unique=True)
     description = models.TextField('описание')
+    icon = models.CharField(
+        'иконка',
+        max_length=50,
+        blank=True,
+        default='',
+        help_text='Название иконки с lucide.dev',
+    )
 
     class Meta:
         verbose_name = 'ловушка'

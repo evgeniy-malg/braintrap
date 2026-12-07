@@ -88,13 +88,9 @@
                 <button type="submit" class="case-start">Раскрыть дело →</button>
             </form>
         {% else %}
-            <p class="section-hint">Войди в аккаунт, чтобы ответить на дело.</p>
+            <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
         {% endif %}
     </div>
 </div>
 
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>
-    lucide.createIcons();
-</script>
 {% endblock %}

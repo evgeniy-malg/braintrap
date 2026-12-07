@@ -50,6 +50,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'stats.context_processors.rank',
             ],
         },
     },
@@ -101,3 +102,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static_dev']
 STATIC_ROOT = BASE_DIR / 'static'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'homepage:main'
+LOGOUT_REDIRECT_URL = 'homepage:main'
