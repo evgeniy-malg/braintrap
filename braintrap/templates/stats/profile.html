@@ -3,22 +3,102 @@
 {% block title %}Профиль — {{ callsign }}{% endblock %}
 
 {% block content %}
-<h1>Личное дело</h1>
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="page-title mb-0">
+            Личное дело: <span class="logo-accent">{{ callsign }}</span>
+        </h1>
+    </div>
 
-<p>Позывной: {{ callsign }}</p>
-<p>Звание: {{ rank }}</p>
-<p>Решено дел: {{ total_count }}</p>
-<p>Раскрыто верно: {{ solved_count }}</p>
-<p>Точность: {{ accuracy }}%</p>
+    <div class="features mb-4">
+        <div class="profile-stat-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <div class="profile-stat-value">{{ total_count }}</div>
+            <div class="feature-title">Решено дел</div>
+            <div class="feature-text mb-0">Всего вынесено вердиктов</div>
+        </div>
 
-<h2>Устойчивость к ловушкам</h2>
-<svg id="radarChart" viewBox="0 0 900 440" style="width: 100%; max-width: 900px; height: auto;"></svg>
+        <div class="profile-stat-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <div class="profile-stat-value">{{ solved_count }}</div>
+            <div class="feature-title">Раскрыто верно</div>
+            <div class="feature-text mb-0">Безошибочные расследования</div>
+        </div>
 
-<ul>
-    {% for trap in trap_stats %}
-    <li>{{ trap.name }}: {{ trap.resistance }}% (попался {{ trap.caught }} из {{ trap.shown }})</li>
-    {% endfor %}
-</ul>
+        <div class="profile-stat-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+            <div class="profile-stat-value">{{ accuracy }}%</div>
+            <div class="feature-title">Точность</div>
+            <div class="feature-text mb-0">Доля верных вердиктов</div>
+        </div>
+
+        <div class="profile-stat-card">
+            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <div class="profile-stat-value">{{ rank }}</div>
+            <div class="feature-title">Звание</div>
+            <div class="feature-text mb-0">Текущий ранг детектива</div>
+        </div>
+    </div>
+
+    <div class="profile-panel">
+        <h2 class="section-title mb-1">Устойчивость к ловушкам</h2>
+        <p class="feature-text mb-4">
+            Показывает, насколько успешно вы распознаёте когнитивные искажения в делах
+        </p>
+
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-7">
+                <svg id="radarChart" viewBox="0 0 820 440" class="w-100 h-auto"></svg>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="d-flex flex-column gap-2">
+                    {% for trap in trap_stats %}
+                    <div class="profile-trap-row">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold" style="color: #ecebe6;">{{ trap.name }}</span>
+                            <span class="fw-bold" style="color: #f2c94c;">{{ trap.resistance }}%</span>
+                        </div>
+                        <div class="progress mb-1" style="height: 6px; background: rgba(255, 255, 255, 0.12);">
+                            <div
+                                    class="progress-bar"
+                                    role="progressbar"
+                                    style="width: {{ trap.resistance }}%; background-color: #f2c94c;"
+                                    aria-valuenow="{{ trap.resistance }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                            ></div>
+                        </div>
+                        <div class="small" style="color: #c3c6cc;">
+                            Попался: {{ trap.caught }} из {{ trap.shown }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 {{ trap_stats|json_script:"trap-stats-data" }}
 <script>
@@ -30,7 +110,7 @@
       const trapData = JSON.parse(dataEl.textContent);
       if (!Array.isArray(trapData) || trapData.length < 3) return;
 
-      const cx = 450;
+      const cx = 410;
       const cy = 220;
       const maxR = 135;
       const count = trapData.length;
@@ -53,7 +133,6 @@
         };
       };
 
-      // Концентрические кольца (25%, 50%, 75%, 100%)
       [0.25, 0.5, 0.75, 1].forEach((level) => {
         const pts = trapData
           .map((_, i) => {
@@ -72,7 +151,6 @@
         );
       });
 
-      // Лучи и подписи ловушек
       trapData.forEach((item, i) => {
         const edge = getPoint(i, maxR);
         svg.appendChild(
@@ -94,8 +172,8 @@
           x: labelPos.x,
           y: labelPos.y,
           fill: '#ecebe6',
-          'font-size': '12',
-          'font-family': 'sans-serif',
+          'font-size': '13',
+          'font-family': 'inherit',
           'dominant-baseline': 'middle',
           'text-anchor': anchor,
         });
@@ -103,7 +181,6 @@
         svg.appendChild(label);
       });
 
-      // Многоугольник показателей игрока
       const dataPts = trapData
         .map((item, i) => {
           const p = getPoint(i, maxR * (item.resistance / 100));
@@ -114,21 +191,20 @@
       svg.appendChild(
         createEl('polygon', {
           points: dataPts,
-          fill: 'rgba(96, 165, 250, 0.35)',
-          stroke: '#60a5fa',
-          'stroke-width': '2',
+          fill: 'rgba(242, 201, 76, 0.28)',
+          stroke: '#f2c94c',
+          'stroke-width': '2.5',
         })
       );
 
-      // Точки на вершинах
       trapData.forEach((item, i) => {
         const p = getPoint(i, maxR * (item.resistance / 100));
         svg.appendChild(
           createEl('circle', {
             cx: p.x,
             cy: p.y,
-            r: '4',
-            fill: '#60a5fa',
+            r: '4.5',
+            fill: '#f2c94c',
           })
         );
       });
