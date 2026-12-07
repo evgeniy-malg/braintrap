@@ -1,14 +1,18 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Дела{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-    <h1 class="page-title">
-        Дела
-        <i data-lucide="fingerprint" class="title-icon"></i>
-    </h1>
-    <p class="page-subtitle">Выбери дело. Найди ловушку. Не дай себя обмануть.</p>
+    <div class="page-head">
+        <h1 class="page-title">
+            Дела
+            <i data-lucide="folder-open" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Выбери дело. Найди ловушку. Не дай себя обмануть.</p>
+        {% include 'includes/decor.html' %}
+    </div>
 
     <div class="categories">
         <a href="{% url 'cases:list' %}" class="category-pill {% if not current %}active{% endif %}">
@@ -43,10 +47,17 @@
                         {{ case.category.name }}
                     </span>
                     {% endif %}
-                    {% if case.id in solved %}
-                    <span class="case-solved">Раскрыто ✓</span>
+
+                    {% if case.id in correct %}
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-verified.png' %}" alt="Раскрыто верно" class="case-stamp">
+                    </a>
+                    {% elif case.id in wrong %}
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-false.png' %}" alt="Раскрыто неверно" class="case-stamp">
+                    </a>
                     {% else %}
-                    <a href="#" class="case-start">Раскрыть →</a>
+                    <a href="{% url 'cases:detail' case.pk %}" class="case-start">Раскрыть →</a>
                     {% endif %}
                 </div>
             </div>
@@ -57,8 +68,4 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>
-    lucide.createIcons();
-</script>
 {% endblock %}

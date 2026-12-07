@@ -1,24 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Дела{% endblock %}
+{% block title %}Ловушки{% endblock %}
 
 {% block content %}
-<h1>Ловушки</h1>
-<div class="container">
-    <div class="row">
-    {% for trap in traps %}
-      <div class="col-12">
-        <div class="trap-card">
-          <details id="faq-item">
-            <summary><h2>{{ trap.name }}</h2></summary>
-            <p>{{ trap.description }}</p>
-          </details>
-        </div>
-      </div>
-    {% empty %}
-      <p>Здесь пока ничего нет</p>
-    {% endfor %}
+<div class="container py-5">
+    <div class="page-head">
+        <h1 class="page-title">
+            Ловушки
+            <i data-lucide="shield-alert" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Думай глубже. Замечай больше. Не попадайся.</p>
+        {% include 'includes/decor.html' %}
     </div>
-  </div>
+
+    <div class="traps">
+        {% for trap in traps %}
+            <details class="trap-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+                <summary class="trap-name">
+                    {% if trap.icon %}
+                        <i data-lucide="{{ trap.icon }}" class="trap-icon"></i>
+                    {% endif %}
+                    {{ trap.name }}
+                    <i data-lucide="chevron-down" class="trap-arrow"></i>
+                </summary>
+                <p class="trap-description">{{ trap.description }}</p>
+            </details>
+        {% empty %}
+            <p class="page-subtitle">Здесь пока ничего нет.</p>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}

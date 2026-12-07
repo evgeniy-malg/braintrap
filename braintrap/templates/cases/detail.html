@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ case.title }}{% endblock %}
+
+{% block content %}
+<div class="case-sheet">
+    <div class="case-sheet-inner">
+        <a href="{% url 'cases:list' %}" class="back-link">← Все дела</a>
+
+        <div class="case-header">
+            <div class="case-number">Дело №{{ case.id|stringformat:"03d" }}</div>
+            {% if case.category %}
+            <span class="case-category">
+                <i data-lucide="{{ case.category.icon }}" class="case-category-icon"></i>
+                {{ case.category.name }}
+            </span>
+            {% endif %}
+        </div>
+
+        <h1 class="case-sheet-title">{{ case.title }}</h1>
+        <blockquote class="case-quote">{{ case.statement|linebreaksbr }}</blockquote>
+
+        {% if verdict %}
+            <h2 class="section-title">Варианты</h2>
+            {% for option in case.options.all %}
+            <div class="option-review">
+                <span class="option-letter">{{ option.letter }}</span>
+                <span>{{ option.text }}</span>
+                {% if option.is_correct %}
+                <img src="{% static 'images/stamp-verified.png' %}" alt="Верно" class="stamp">
+                {% elif option == verdict.option %}
+                <img src="{% static 'images/stamp-false.png' %}" alt="Неверно" class="stamp">
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if verdict.option.is_correct %}
+            <div class="analysis analysis-success">
+                <h2 class="analysis-heading">Дело раскрыто!</h2>
+                <p class="analysis-subheading">Блестящая работа, детектив!</p>
+                {% for option in case.options.all %}
+                {% if option.is_correct %}
+                <p>{{ option.explanation }}</p>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="analysis analysis-fail">
+                <h2 class="analysis-heading">Попался на красивую историю!</h2>
+                <p class="analysis-subheading">Ловушка не обнаружена</p>
+
+                <div class="analysis-item">
+                    <h3 class="analysis-title">
+                        Твой ответ — {{ verdict.option.letter }}. Ловушка: {{ verdict.option.trap.name }}
+                    </h3>
+                    <p>{{ verdict.option.explanation }}</p>
+                </div>
+
+                {% for option in case.options.all %}
+                {% if option.is_correct %}
+                <div class="analysis-item">
+                    <h3 class="analysis-title">Верный ответ — {{ option.letter }}</h3>
+                    <p>{{ option.explanation }}</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% elif user.is_authenticated %}
+            <h2 class="section-title">Что ты думаешь?</h2>
+            <p class="section-hint">Выбери самую обоснованную позицию.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for option in case.options.all %}
+                <label class="option-choice">
+                    <input type="radio" name="option" value="{{ option.id }}">
+                    <span class="option-letter">{{ option.letter }}</span>
+                    <span>{{ option.text }}</span>
+                </label>
+                {% endfor %}
+
+                {% for error in form.option.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+                <button type="submit" class="case-start">Раскрыть дело →</button>
+            </form>
+        {% else %}
+            <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -13,4 +13,5 @@ app_name = 'cases'
 
 urlpatterns = [
     path('', views.CaseListView.as_view(), name='list'),
+    path('<int:pk>/', views.CaseDetailView.as_view(), name='detail'),
 ]

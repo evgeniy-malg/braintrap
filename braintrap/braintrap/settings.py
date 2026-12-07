@@ -9,12 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'fake')
 
-DEBUG = os.getenv('DJANGO_DEBUG', 'false').lower() in {
-    'True',
-    'true',
-    '1',
-    'yes',
-}
+DEBUG = os.getenv('DJANGO_DEBUG', 'false').lower() in {'true', '1', 'yes'}
 
 HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost')
 ALLOWED_HOSTS = [host.strip() for host in HOSTS.split(',') if host.strip()]
@@ -55,6 +50,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'stats.context_processors.rank',
             ],
         },
     },
@@ -107,6 +103,6 @@ STATIC_ROOT = BASE_DIR / 'static'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = '/users/login/'
-LOGIN_REDIRECT_URL = '/stats/profile/'
-LOGOUT_REDIRECT_URL = '/users/login/'
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'homepage:main'
+LOGOUT_REDIRECT_URL = 'homepage:main'
