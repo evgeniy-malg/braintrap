@@ -968,3 +968,29 @@ button.case-start {
         font-size: 2.4rem;
     }
 }
+
+.profile-stat-card,
+.profile-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    background-color: rgba(22, 24, 27, 0.7);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    color: #ecebe6;
+}
+
+.profile-stat-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+}
+
+.profile-trap-row {
+    padding: 0.85rem 1rem;
+    background-color: rgba(22, 24, 27, 0.7);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+}
