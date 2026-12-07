@@ -52,7 +52,7 @@ def profile_view(request):
     for trap in Trap.objects.all():
         shown = shown_by_trap.get(trap.id, 0)
         caught = caught_by_trap.get(trap.id, 0)
-        resistance = round((1 - caught / shown) * 100) if shown else 100
+        resistance = round((1 - caught / shown) * 100) if shown else 0
         trap_stats.append(
             {
                 'name': trap.name,

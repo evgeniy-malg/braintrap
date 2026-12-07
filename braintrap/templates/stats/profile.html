@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Профиль — {{ callsign }}</title>
-</head>
-<body>
+{% extends 'base.html' %}
+
+{% block title %}Профиль — {{ callsign }}{% endblock %}
+
+{% block content %}
 <h1>Личное дело</h1>
 
 <p>Позывной: {{ callsign }}</p>
@@ -55,6 +53,7 @@
         };
       };
 
+      // Концентрические кольца (25%, 50%, 75%, 100%)
       [0.25, 0.5, 0.75, 1].forEach((level) => {
         const pts = trapData
           .map((_, i) => {
@@ -67,12 +66,13 @@
           createEl('polygon', {
             points: pts,
             fill: 'none',
-            stroke: '#ccc',
+            stroke: 'rgba(236, 235, 230, 0.25)',
             'stroke-width': '1',
           })
         );
       });
 
+      // Лучи и подписи ловушек
       trapData.forEach((item, i) => {
         const edge = getPoint(i, maxR);
         svg.appendChild(
@@ -81,7 +81,7 @@
             y1: cy,
             x2: edge.x,
             y2: edge.y,
-            stroke: '#ccc',
+            stroke: 'rgba(236, 235, 230, 0.25)',
             'stroke-width': '1',
           })
         );
@@ -93,6 +93,7 @@
         const label = createEl('text', {
           x: labelPos.x,
           y: labelPos.y,
+          fill: '#ecebe6',
           'font-size': '12',
           'font-family': 'sans-serif',
           'dominant-baseline': 'middle',
@@ -102,6 +103,7 @@
         svg.appendChild(label);
       });
 
+      // Многоугольник показателей игрока
       const dataPts = trapData
         .map((item, i) => {
           const p = getPoint(i, maxR * (item.resistance / 100));
@@ -112,12 +114,13 @@
       svg.appendChild(
         createEl('polygon', {
           points: dataPts,
-          fill: 'rgba(54, 162, 235, 0.3)',
-          stroke: 'rgb(54, 162, 235)',
+          fill: 'rgba(96, 165, 250, 0.35)',
+          stroke: '#60a5fa',
           'stroke-width': '2',
         })
       );
 
+      // Точки на вершинах
       trapData.forEach((item, i) => {
         const p = getPoint(i, maxR * (item.resistance / 100));
         svg.appendChild(
@@ -125,11 +128,10 @@
             cx: p.x,
             cy: p.y,
             r: '4',
-            fill: 'rgb(54, 162, 235)',
+            fill: '#60a5fa',
           })
         );
       });
     });
 </script>
-</body>
-</html>
+{% endblock %}

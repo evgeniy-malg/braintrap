@@ -90,6 +90,9 @@ class ProfileStatsTests(TestCase):
         self.assertEqual(response.context['accuracy'], 0)
         self.assertEqual(response.context['rank'], 'Стажёр')
 
+        for item in response.context['trap_stats']:
+            self.assertEqual(item['resistance'], 0)
+
     def test_profile_metrics_match_real_verdicts(self):
         Verdict.objects.create(
             user=self.user,
