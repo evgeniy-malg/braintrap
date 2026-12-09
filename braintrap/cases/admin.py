@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
 
-from cases.models import Case, Category, Option, Verdict
+from cases.models import Case, Category, Confidence, Option, Verdict
 
 __all__ = ()
 
@@ -59,6 +59,12 @@ class CaseAdmin(admin.ModelAdmin):
     inlines = (OptionInline,)
 
 
+class ConfidenceInline(admin.TabularInline):
+    model = Confidence
+    extra = 0
+
+
 @admin.register(Verdict)
 class VerdictAdmin(admin.ModelAdmin):
-    list_display = ('user', 'case', 'option')
+    list_display = ('user', 'case', 'option', 'score')
+    inlines = (ConfidenceInline,)

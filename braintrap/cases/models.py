@@ -1,9 +1,10 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 from traps.models import Trap
 
-__all__ = ('Case', 'Category', 'Option', 'Verdict')
+__all__ = ('Case', 'Category', 'Confidence', 'Option', 'Verdict')
 
 
 def __dir__():
@@ -119,3 +120,48 @@ class Verdict(models.Model):
                 name='unique_user_case',
             ),
         ]
+
+    def __str__(self):
+        return f'{self.user} — {self.case}'
+
+    @property
+    def score(self):
+        total = 0
+        for confidence in self.confidences.all():
+            target = 1 if confidence.option.is_correct else 0
+            total += (confidence.value / 100 - target) ** 2
+
+        return round(100 - 50 * total)
+
+
+class Confidence(models.Model):
+    verdict = models.ForeignKey(
+        Verdict,
+        on_delete=models.CASCADE,
+        related_name='confidences',
+        verbose_name='вердикт',
+    )
+    option = models.ForeignKey(
+        Option,
+        on_delete=models.CASCADE,
+        related_name='confidences',
+        verbose_name='вариант',
+    )
+    value = models.PositiveSmallIntegerField(
+        'уверенность, %',
+        validators=[MaxValueValidator(100)],
+    )
+
+    class Meta:
+        verbose_name = 'уверенность'
+        verbose_name_plural = 'уверенность'
+        ordering = ('option__letter',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('verdict', 'option'),
+                name='unique_verdict_option',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.option.letter}: {self.value}%'

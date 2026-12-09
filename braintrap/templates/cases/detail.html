@@ -22,18 +22,29 @@
         <blockquote class="case-quote">{{ case.statement|linebreaksbr }}</blockquote>
 
         {% if verdict %}
-            <h2 class="section-title">Варианты</h2>
-            {% for option in case.options.all %}
+            <h2 class="section-title">Твоя уверенность</h2>
+            {% for confidence in verdict.confidences.all %}
+            {% with option=confidence.option %}
             <div class="option-review">
                 <span class="option-letter">{{ option.letter }}</span>
-                <span>{{ option.text }}</span>
+                <div class="confidence-body">
+                    <span>{{ option.text }}</span>
+                    <div class="confidence-track">
+                        <div class="confidence-fill {% if option.is_correct %}confidence-fill-correct{% endif %}"
+                             style="width: {{ confidence.value }}%"></div>
+                    </div>
+                </div>
+                <span class="confidence-value">{{ confidence.value }}%</span>
                 {% if option.is_correct %}
                 <img src="{% static 'images/stamp-verified.png' %}" alt="Верно" class="stamp">
                 {% elif option == verdict.option %}
                 <img src="{% static 'images/stamp-false.png' %}" alt="Неверно" class="stamp">
                 {% endif %}
             </div>
+            {% endwith %}
             {% endfor %}
+
+            <div class="score-badge">Очки за дело: {{ verdict.score }} из 100</div>
 
             {% if verdict.option.is_correct %}
             <div class="analysis analysis-success">
@@ -68,25 +79,58 @@
             </div>
             {% endif %}
         {% elif user.is_authenticated %}
-            <h2 class="section-title">Что ты думаешь?</h2>
-            <p class="section-hint">Выбери самую обоснованную позицию.</p>
+            <h2 class="section-title">Насколько ты уверен?</h2>
+            <p class="section-hint">Распредели 100% между вариантами. Двигай ползунок — остальные подстроятся сами.</p>
 
             <form method="post">
                 {% csrf_token %}
-                {% for option in case.options.all %}
-                <label class="option-choice">
-                    <input type="radio" name="option" value="{{ option.id }}">
+                {% for option, field in form.rows %}
+                <div class="confidence-row">
                     <span class="option-letter">{{ option.letter }}</span>
-                    <span>{{ option.text }}</span>
-                </label>
+                    <div class="confidence-body">
+                        <span>{{ option.text }}</span>
+                        {{ field }}
+                    </div>
+                    <span class="confidence-value">{{ field.value }}%</span>
+                </div>
                 {% endfor %}
 
-                {% for error in form.option.errors %}
+                {% for error in form.non_field_errors %}
                 <p class="form-error">{{ error }}</p>
                 {% endfor %}
 
                 <button type="submit" class="case-start">Раскрыть дело →</button>
             </form>
+
+            <script>
+                const sliders = [...document.querySelectorAll('.confidence-slider')];
+
+                const showValues = () => {
+                    sliders.forEach((slider) => {
+                        const row = slider.closest('.confidence-row');
+                        row.querySelector('.confidence-value').textContent = slider.value + '%';
+                    });
+                };
+
+                sliders.forEach((slider) => {
+                    slider.addEventListener('input', () => {
+                        const others = sliders.filter((s) => s !== slider);
+                        const rest = 100 - Number(slider.value);
+                        const othersSum = others.reduce((sum, s) => sum + Number(s.value), 0);
+
+                        others.forEach((s) => {
+                            const share = othersSum ? Number(s.value) / othersSum : 1 / others.length;
+                            s.value = Math.round(rest * share);
+                        });
+
+                        const total = sliders.reduce((sum, s) => sum + Number(s.value), 0);
+                        const biggest = others.reduce((a, b) => (Number(a.value) >= Number(b.value) ? a : b));
+                        biggest.value = Number(biggest.value) + (100 - total);
+
+                        showValues();
+                    });
+                });
+            </script>
         {% else %}
             <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
         {% endif %}
