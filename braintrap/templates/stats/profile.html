@@ -210,4 +210,49 @@
       });
     });
 </script>
+
+{% include 'includes/leaderboard.html' %}
+
+<!-- Друзья и инвайт-ссылка -->
+<div class="profile-panel mt-4">
+    <h2 class="section-title mb-1">Друзья и приглашение</h2>
+    <p class="text-secondary mb-3">Отправь ссылку другу — после перехода вы автоматически появитесь друг у друга в
+        рейтинге</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="text" id="invite-link-input" class="form-control" value="{{ invite_url }}" readonly
+               style="max-width: 440px; background: rgba(255,255,255,0.08); color: #ecebe6; border-color: rgba(255,255,255,0.25);">
+        <button type="button" class="case-start border-0" onclick="copyInviteLink(this)">
+            Скопировать ссылку
+        </button>
+    </div>
+
+    {% if friends_list %}
+    <div class="d-flex flex-wrap gap-2">
+        {% for friend in friends_list %}
+        <span class="category-pill" style="min-height: 40px; cursor: default;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>{{ friend.username }}</span>
+                    </span>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0">Пока никого нет. Поделись ссылкой выше, чтобы начать гонку с друзьями!</p>
+    {% endif %}
+</div>
+
+<script>
+    function copyInviteLink(btn) {
+        const input = document.getElementById('invite-link-input');
+        navigator.clipboard.writeText(input.value).then(() => {
+            const oldText = btn.textContent;
+            btn.textContent = 'Скопировано!';
+            setTimeout(() => { btn.textContent = oldText; }, 2000);
+        });
+    }
+</script>
 {% endblock %}

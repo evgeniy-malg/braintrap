@@ -3,9 +3,12 @@ __all__ = ('get_rank', 'profile_view')
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.shortcuts import render
+from django.urls import reverse
 
 from cases.models import Option, Verdict
+from stats.services import get_leaderboards_context
 from traps.models import Trap
+from users.models import UserInvite
 
 
 def get_rank(solved_count: int) -> str:
@@ -70,6 +73,23 @@ def profile_view(request):
         'accuracy': accuracy,
         'trap_stats': trap_stats,
     }
+
+    invite, _ = UserInvite.objects.get_or_create(user=user)
+    invite_url = request.build_absolute_uri(
+        reverse('users:accept_invite', kwargs={'code': invite.code}),
+    )
+
+    context = {
+        'callsign': user.username,
+        'rank': get_rank(solved_count),
+        'solved_count': solved_count,
+        'total_count': total_count,
+        'accuracy': accuracy,
+        'trap_stats': trap_stats,
+        'invite_url': invite_url,
+        **get_leaderboards_context(user, limit=10),
+    }
+
     return render(request, 'stats/profile.html', context)
 
 
