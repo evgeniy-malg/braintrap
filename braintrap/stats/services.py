@@ -16,8 +16,6 @@ def _build_board(users_qs, current_user, category, limit=10):
             filter=Q(verdicts__option__is_correct=True),
             distinct=True,
         ),
-        # Когда добавите поле confidence -
-        # замените 0 на Avg('verdicts__confidence')
         avg_confidence=Avg('id') * 0,
     ).filter(total_verdicts__gt=0)
 
