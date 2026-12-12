@@ -72,7 +72,7 @@
                 return `${row.solved_count} дел`;
             }
             if (cat === 'confidence') {
-                return row.confidence > 0 ? `${row.confidence}%` : 'Скоро (ползунки)';
+                return `${row.confidence}%`;
             }
             return '';
         }

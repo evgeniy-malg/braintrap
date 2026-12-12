@@ -16,7 +16,10 @@ def _build_board(users_qs, current_user, category, limit=10):
             filter=Q(verdicts__option__is_correct=True),
             distinct=True,
         ),
-        avg_confidence=Avg('id') * 0,
+        avg_confidence=Avg(
+            'verdicts__confidences__value',
+            filter=Q(verdicts__confidences__option__is_correct=True),
+        ),
     ).filter(total_verdicts__gt=0)
 
     rows = []
