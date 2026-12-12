@@ -1053,3 +1053,34 @@ button.case-start {
     border: 1.5px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
 }
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 900px;
+    margin: 1.5rem auto 0;
+    padding: 0 1rem;
+}
+
+.message {
+    padding: 0.9rem 1.25rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    background-color: rgba(22, 24, 27, 0.85);
+    color: #ecebe6;
+    font-weight: 600;
+}
+
+.message-success {
+    border-color: #3a7d44;
+}
+
+.message-info {
+    border-color: #f2c94c;
+}
+
+.message-warning,
+.message-error {
+    border-color: #b3261e;
+}

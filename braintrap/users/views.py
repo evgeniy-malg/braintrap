@@ -50,10 +50,13 @@ def accept_invite(request, code):
         request.session['invite_code'] = code
         messages.info(
             request,
-            f'Зарегистрируйтесь или войдите,'
+            f'Войдите или зарегистрируйтесь,'
             f' чтобы добавить {invite.user.username} в друзья.',
         )
-        return redirect('users:signup')
+        login_url = reverse('users:login')
+        return redirect(f'{login_url}?next={request.path}')
+
+    request.session.pop('invite_code', None)
 
     if invite.user == request.user:
         messages.warning(request, 'Нельзя добавить самого себя в друзья.')
