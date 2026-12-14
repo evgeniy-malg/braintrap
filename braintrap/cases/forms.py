@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from cases.models import Confidence, Verdict
 
@@ -48,7 +49,8 @@ class ConfidenceForm(forms.Form):
 
         if values.count(max(values)) > 1:
             raise ValidationError(
-                'Один вариант должен быть вероятнее остальных.',
+                'У одного варианта должно быть больше процентов, '
+                'чем у каждого из остальных. Например, 40/30/20/10.',
             )
 
         return cleaned_data
@@ -59,11 +61,17 @@ class ConfidenceForm(forms.Form):
             for option in self.options
         }
         best = max(values, key=values.get)
-        verdict = Verdict.objects.create(user=user, case=case, option=best)
-        Confidence.objects.bulk_create(
-            [
-                Confidence(verdict=verdict, option=option, value=value)
-                for option, value in values.items()
-            ],
-        )
+        with transaction.atomic():
+            verdict = Verdict.objects.create(
+                user=user,
+                case=case,
+                option=best,
+            )
+            Confidence.objects.bulk_create(
+                [
+                    Confidence(verdict=verdict, option=option, value=value)
+                    for option, value in values.items()
+                ],
+            )
+
         return verdict

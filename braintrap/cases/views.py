@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.shortcuts import redirect
 from django.views.generic import DetailView, ListView
 
@@ -24,9 +25,7 @@ class CaseListView(ListView):
 
     def get_queryset(self):
         cases = (
-            Case.objects.filter(is_published=True)
-            .select_related('category')
-            .order_by('id')
+            Case.objects.published().select_related('category').order_by('id')
         )
         current = self.get_current_category()
         if current:
@@ -36,21 +35,22 @@ class CaseListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        correct = []
-        wrong = []
+        correct = set()
+        wrong = set()
         if self.request.user.is_authenticated:
-            verdicts = self.request.user.verdicts
-            correct = verdicts.filter(option__is_correct=True).values_list(
-                'case_id',
-                flat=True,
-            )
-            wrong = verdicts.filter(option__is_correct=False).values_list(
-                'case_id',
-                flat=True,
-            )
+            results = Verdict.objects.filter(
+                user=self.request.user,
+                case__in=context['cases'],
+            ).values_list('case_id', 'option__is_correct')
 
-        context['correct'] = list(correct)
-        context['wrong'] = list(wrong)
+            for case_id, is_correct in results:
+                if is_correct:
+                    correct.add(case_id)
+                else:
+                    wrong.add(case_id)
+
+        context['correct'] = correct
+        context['wrong'] = wrong
         context['categories'] = Category.objects.all()
         context['current'] = self.get_current_category()
         return context
@@ -62,9 +62,9 @@ class CaseDetailView(DetailView):
 
     def get_queryset(self):
         return (
-            Case.objects.filter(is_published=True)
+            Case.objects.published()
             .select_related('category')
-            .prefetch_related('options__trap')
+            .prefetch_related('options')
         )
 
     def get_verdict(self):
@@ -74,7 +74,7 @@ class CaseDetailView(DetailView):
         return (
             Verdict.objects.filter(user=self.request.user, case=self.object)
             .select_related('option__trap')
-            .prefetch_related('confidences__option__trap')
+            .prefetch_related('confidences__option')
             .first()
         )
 
@@ -94,7 +94,12 @@ class CaseDetailView(DetailView):
 
         form = ConfidenceForm(request.POST, case=self.object)
         if form.is_valid():
-            form.save(request.user, self.object)
+            try:
+                form.save(request.user, self.object)
+            except IntegrityError:
+                if not self.get_verdict():
+                    raise
+
             return redirect('cases:detail', pk=self.object.pk)
 
         return self.render_to_response(self.get_context_data(form=form))

@@ -22,9 +22,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'sorl.thumbnail',
+    'tz_detect',
     'cases.apps.CasesConfig',
     'homepage.apps.HomepageConfig',
+    'interrogations.apps.InterrogationsConfig',
     'laboratory.apps.LaboratoryConfig',
+    'shop.apps.ShopConfig',
     'stats.apps.StatsConfig',
     'traps.apps.TrapsConfig',
     'users.apps.UsersConfig',
@@ -39,6 +42,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'tz_detect.middleware.TimezoneMiddleware',
 ]
 
 ROOT_URLCONF = 'braintrap.urls'
@@ -54,6 +58,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'stats.context_processors.rank',
+                'shop.context_processors.look',
             ],
         },
     },
@@ -99,6 +104,8 @@ TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
 
 USE_TZ = True
+
+TZ_DETECT_RELOAD = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static_dev']
