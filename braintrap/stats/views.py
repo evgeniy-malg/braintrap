@@ -112,6 +112,7 @@ def spy_room_view(request):
                         'actual': q_obj['actual'],
                     },
                 )
+
             return redirect(f"{reverse('stats:room')}?q={key}")
 
     context = get_spy_room_context(request.user, selected_key=selected_key)
