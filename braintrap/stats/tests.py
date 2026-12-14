@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from cases.models import Case, Option, Verdict
+from cases.models import Case, Confidence, Option, Verdict
 from stats.views import get_rank
 from traps.models import Trap
 
@@ -93,22 +93,19 @@ class ProfileStatsTests(TestCase):
         for item in response.context['trap_stats']:
             self.assertEqual(item['resistance'], 0)
 
+    def make_verdict(self, user, case, option, values):
+        verdict = Verdict.objects.create(user=user, case=case, option=option)
+        for case_option, value in zip(case.options.all(), values):
+            Confidence.objects.create(
+                verdict=verdict,
+                option=case_option,
+                value=value,
+            )
+
     def test_profile_metrics_match_real_verdicts(self):
-        Verdict.objects.create(
-            user=self.user,
-            case=self.case1,
-            option=self.c1_ok,
-        )
-        Verdict.objects.create(
-            user=self.user,
-            case=self.case2,
-            option=self.c2_t1,
-        )
-        Verdict.objects.create(
-            user=self.other_user,
-            case=self.case1,
-            option=self.c1_ok,
-        )
+        self.make_verdict(self.user, self.case1, self.c1_ok, [100, 0, 0])
+        self.make_verdict(self.user, self.case2, self.c2_t1, [20, 70, 10])
+        self.make_verdict(self.other_user, self.case1, self.c1_ok, [0, 0, 100])
 
         self.client.login(username='detective', password='123')
         response = self.client.get(reverse('stats:profile'))
@@ -121,8 +118,8 @@ class ProfileStatsTests(TestCase):
             item['name']: item['resistance']
             for item in response.context['trap_stats']
         }
-        self.assertEqual(stats['Ошибка выжившего'], 50)
-        self.assertEqual(stats['Апелляция к большинству'], 100)
+        self.assertEqual(stats['Ошибка выжившего'], 65)
+        self.assertEqual(stats['Апелляция к большинству'], 95)
 
     def test_get_rank(self):
         self.assertEqual(get_rank(0), 'Стажёр')

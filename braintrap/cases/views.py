@@ -1,7 +1,7 @@
 from django.shortcuts import redirect
 from django.views.generic import DetailView, ListView
 
-from cases.forms import VerdictForm
+from cases.forms import ConfidenceForm
 from cases.models import Case, Category, Verdict
 
 __all__ = ('CaseDetailView', 'CaseListView')
@@ -74,6 +74,7 @@ class CaseDetailView(DetailView):
         return (
             Verdict.objects.filter(user=self.request.user, case=self.object)
             .select_related('option__trap')
+            .prefetch_related('confidences__option__trap')
             .first()
         )
 
@@ -82,7 +83,7 @@ class CaseDetailView(DetailView):
         verdict = self.get_verdict()
         context['verdict'] = verdict
         if verdict is None and 'form' not in context:
-            context['form'] = VerdictForm(case=self.object)
+            context['form'] = ConfidenceForm(case=self.object)
 
         return context
 
@@ -91,12 +92,9 @@ class CaseDetailView(DetailView):
         if not request.user.is_authenticated or self.get_verdict():
             return redirect('cases:detail', pk=self.object.pk)
 
-        form = VerdictForm(request.POST, case=self.object)
+        form = ConfidenceForm(request.POST, case=self.object)
         if form.is_valid():
-            verdict = form.save(commit=False)
-            verdict.user = request.user
-            verdict.case = self.object
-            verdict.save()
+            form.save(request.user, self.object)
             return redirect('cases:detail', pk=self.object.pk)
 
         return self.render_to_response(self.get_context_data(form=form))
