@@ -120,11 +120,11 @@
 
                 return `
                     <div class="profile-trap-row d-flex justify-content-between align-items-center mb-2" style="${highlightStyle}">
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3" style="min-width: 0;">
                             ${placeBadge}
-                            <span class="fw-semibold">${row.username}${meBadge}</span>
+                            <span class="fw-semibold" style="overflow-wrap: anywhere;">${row.username}${meBadge}</span>
                         </div>
-                        <div class="fw-bold">${formatMetric(row, currentCat)}</div>
+                        <div class="fw-bold flex-shrink-0 ms-2">${formatMetric(row, currentCat)}</div>
                     </div>`;
             }).join('');
         }

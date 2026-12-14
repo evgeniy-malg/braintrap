@@ -5,11 +5,10 @@ from django.utils import timezone
 
 from cases.models import Case, Verdict
 from stats.services import get_leaderboards_context
-from traps.models import Trap
 
 
 def home(request):
-    cases = Case.objects.filter(is_published=True).order_by('id')
+    cases = Case.objects.published().order_by('id')
     cases_count = cases.count()
 
     case_of_day = None
@@ -18,8 +17,6 @@ def home(request):
         case_of_day = cases.select_related('category')[index]
 
     context = {
-        'traps_count': Trap.objects.count(),
-        'cases_count': cases_count,
         'case_of_day': case_of_day,
         **get_leaderboards_context(request.user, limit=5),
     }
