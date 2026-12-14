@@ -47,6 +47,7 @@ def profile_view(request):
     }
 
     trap_stats = []
+
     for trap in Trap.objects.all():
         avg_conf = avg_conf_by_trap.get(trap.id)
         resistance = round(100 - avg_conf) if avg_conf is not None else 0
