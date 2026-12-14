@@ -1,11 +1,11 @@
 __all__ = ('get_rank', 'profile_view', 'spy_room_view')
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Avg
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from cases.models import Option, Verdict
+from cases.models import Confidence, Verdict
 from stats.models import StatGuess
 from stats.services import get_leaderboards_context, get_spy_room_context
 from traps.models import Trap
@@ -34,34 +34,25 @@ def profile_view(request):
     solved_count = verdicts.filter(option__is_correct=True).count()
     accuracy = round(solved_count / total_count * 100) if total_count else 0
 
-    solved_case_ids = verdicts.values_list('case_id', flat=True)
-
-    shown_qs = (
-        Option.objects.filter(case_id__in=solved_case_ids, trap__isnull=False)
-        .values('trap_id')
-        .annotate(shown=Count('id'))
-    )
-    shown_by_trap = {row['trap_id']: row['shown'] for row in shown_qs}
-
-    caught_qs = (
-        verdicts.filter(option__trap__isnull=False)
+    conf_qs = (
+        Confidence.objects.filter(
+            verdict__user=user,
+            option__trap__isnull=False,
+        )
         .values('option__trap_id')
-        .annotate(caught=Count('id'))
+        .annotate(avg_conf=Avg('value'))
     )
-    caught_by_trap = {
-        row['option__trap_id']: row['caught'] for row in caught_qs
+    avg_conf_by_trap = {
+        row['option__trap_id']: row['avg_conf'] for row in conf_qs
     }
 
     trap_stats = []
     for trap in Trap.objects.all():
-        shown = shown_by_trap.get(trap.id, 0)
-        caught = caught_by_trap.get(trap.id, 0)
-        resistance = round((1 - caught / shown) * 100) if shown else 0
+        avg_conf = avg_conf_by_trap.get(trap.id)
+        resistance = round(100 - avg_conf) if avg_conf is not None else 0
         trap_stats.append(
             {
                 'name': trap.name,
-                'shown': shown,
-                'caught': caught,
                 'resistance': resistance,
             },
         )
@@ -120,7 +111,6 @@ def spy_room_view(request):
                         'actual': q_obj['actual'],
                     },
                 )
-
             return redirect(f"{reverse('stats:room')}?q={key}")
 
     context = get_spy_room_context(request.user, selected_key=selected_key)
