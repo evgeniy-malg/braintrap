@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.core.exceptions import ValidationError
+from django.db.models import Prefetch
 from django.forms import BaseInlineFormSet
 
 from cases.models import Case, Category, Confidence, Option, Verdict
@@ -11,9 +12,37 @@ def __dir__():
     return __all__
 
 
+LOCKED_MESSAGE = (
+    'На это дело уже отвечали игроки, поэтому нельзя менять верный вариант, '
+    'ловушки и удалять варианты: изменятся их баллы. Опечатки в тексте '
+    'исправлять можно. Чтобы поменять смысл, снимите дело с публикации '
+    'и создайте новое.'
+)
+
+
 class OptionFormSet(BaseInlineFormSet):
+    def check_locked(self):
+        if not self.instance.pk or not self.instance.verdicts.exists():
+            return
+
+        for form in self.forms:
+            if not form.instance.pk:
+                if form.has_changed():
+                    raise ValidationError(LOCKED_MESSAGE)
+
+                continue
+
+            changed = set(form.changed_data)
+            if form.cleaned_data.get('DELETE') or changed & {
+                'is_correct',
+                'trap',
+                'letter',
+            }:
+                raise ValidationError(LOCKED_MESSAGE)
+
     def clean(self):
         super().clean()
+        self.check_locked()
         options = [
             form.cleaned_data
             for form in self.forms
@@ -54,6 +83,7 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Case)
 class CaseAdmin(admin.ModelAdmin):
     list_display = ('title', 'category', 'is_published')
+    list_select_related = ('category',)
     list_editable = ('is_published',)
     list_filter = ('category',)
     inlines = (OptionInline,)
@@ -63,8 +93,35 @@ class ConfidenceInline(admin.TabularInline):
     model = Confidence
     extra = 0
 
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(Verdict)
 class VerdictAdmin(admin.ModelAdmin):
     list_display = ('user', 'case', 'option', 'score')
+    list_select_related = ('user', 'case', 'option')
     inlines = (ConfidenceInline,)
+
+    def get_queryset(self, request):
+        confidences = Confidence.objects.select_related('option')
+        return (
+            super()
+            .get_queryset(request)
+            .prefetch_related(Prefetch('confidences', queryset=confidences))
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

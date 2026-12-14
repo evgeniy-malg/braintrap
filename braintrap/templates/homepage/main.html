@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static tz_detect %}
 
 {% block title %}BrainTrap — тренажёр критического мышления{% endblock %}
 
@@ -37,12 +37,12 @@
             <span class="feature-link">Начать →</span>
         </a>
 
-        <div class="feature-card feature-soon">
+        <a href="{% url 'lab' %}" class="feature-card">
             <i data-lucide="flask-conical" class="feature-icon"></i>
             <h2 class="feature-title">Лаборатория</h2>
             <p class="feature-text">Эксперименты и тесты на внимательность</p>
-            <span class="feature-badge">Скоро</span>
-        </div>
+            <span class="feature-link">Войти →</span>
+        </a>
 
         {% if user.is_authenticated %}
         <a href="{% url 'stats:profile' %}" class="feature-card">
@@ -73,8 +73,9 @@
                     <div class="case-number">Дело №{{ case_of_day.id|stringformat:"03d" }}</div>
                     <i data-lucide="search" class="case-icon"></i>
                 </div>
+                <a href="{% url 'cases:detail' case_of_day.pk %}" class="card-cover" tabindex="-1" aria-hidden="true"></a>
                 <h3 class="case-title">{{ case_of_day.title }}</h3>
-                <p class="case-statement">{{ case_of_day.statement|truncatechars:180 }}</p>
+                <p class="case-statement">{{ case_of_day.statement|truncatewords:25 }}</p>
                 <div class="case-footer">
                     {% if case_of_day.category %}
                     <span class="case-category">
@@ -111,7 +112,7 @@
                 </li>
                 <li class="step">
                     <span class="step-number">2</span>
-                    <div><strong>Выбирай ответ.</strong> Один вариант верный, остальные три — ловушки.</div>
+                    <div><strong>Распредели уверенность.</strong> Раздай 100% между четырьмя версиями: одна верная, три — ловушки. Засчитаем ту, где процентов больше всего.</div>
                 </li>
                 <li class="step">
                     <span class="step-number">3</span>
@@ -129,5 +130,6 @@
         {% include 'includes/leaderboard.html' %}
     </section>
 </div>
+{% tz_detect %}
 {% endblock %}
 

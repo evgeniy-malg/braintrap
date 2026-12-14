@@ -4,7 +4,14 @@ from django.db import models
 
 from traps.models import Trap
 
-__all__ = ('Case', 'Category', 'Confidence', 'Option', 'Verdict')
+__all__ = (
+    'Case',
+    'CaseQuerySet',
+    'Category',
+    'Confidence',
+    'Option',
+    'Verdict',
+)
 
 
 def __dir__():
@@ -31,6 +38,11 @@ class Category(models.Model):
         return self.name
 
 
+class CaseQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+
 class Case(models.Model):
     title = models.CharField('название', max_length=150)
     statement = models.TextField('заявление')
@@ -42,6 +54,8 @@ class Case(models.Model):
         verbose_name='категория',
     )
     is_published = models.BooleanField('опубликовано', default=True)
+
+    objects = CaseQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'дело'
@@ -126,8 +140,12 @@ class Verdict(models.Model):
 
     @property
     def score(self):
+        confidences = list(self.confidences.all())
+        if not confidences:
+            return 0
+
         total = 0
-        for confidence in self.confidences.all():
+        for confidence in confidences:
             target = 1 if confidence.option.is_correct else 0
             total += (confidence.value / 100 - target) ** 2
 
