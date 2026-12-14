@@ -11,7 +11,6 @@ def __dir__():
 app_name = 'laboratory'
 
 urlpatterns = [
-    path('', views.laboratory, name='laboratory'),
     path('illusion/', views.illusion, name='illusion'),
     path('illusion/<int:pk>/', views.illusion_detail, name='illusion_detail'),
 ]

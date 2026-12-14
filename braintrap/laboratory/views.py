@@ -1,10 +1,8 @@
 __all__ = (
-    'laboratory',
     'illusion',
     'illusion_detail',
 )
 
-import django.http
 from django.shortcuts import redirect, render
 import django.urls
 from laboratory.forms import AnswerForm
@@ -13,10 +11,6 @@ from laboratory.models import Illusion, IllusionAnswer
 
 def __dir__():
     return __all__
-
-
-def laboratory(request):
-    return render(request, 'laboratory/laboratory.html')
 
 
 def illusion(request):
@@ -76,18 +70,13 @@ def illusion_detail(request, pk):
         .first()
     )
     context['answer'] = answer
-    form = AnswerForm(illusion=illusion)
+    form = AnswerForm(request.POST or None, illusion=illusion)
     context['form'] = form
-    # print(form.is_valid())
-    # print(form.errors, form.is_bound)
-    # print(form.fields["option"])
-    # print(form.data, dir(form.fields["option"]))
     if request.method == 'POST' and form.is_valid():
         answer = form.save(commit=False)
         answer.user = request.user
         answer.illusion = illusion
         answer.save()
-        # print(answer.user, answer.illusion)
 
         form = AnswerForm(request.POST, illusion=illusion)
         context['form'] = form

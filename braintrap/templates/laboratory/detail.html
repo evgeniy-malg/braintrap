@@ -34,7 +34,7 @@
                 <h2 class="analysis-heading">Верно</h2>
                 {% for option in illusion.option.all %}
                 {% if option.is_correct %}
-                <p>{{ option.explanation }}</p>
+                <p>{{ illusion.explanation }}</p>
                 {% endif %}
                 {% endfor %}
             </div>
@@ -46,14 +46,14 @@
                     <h3 class="analysis-title">
                         Твой ответ — {{ answer.option.letter }}. Неверно
                     </h3>
-                    <p>{{ answer.option.explanation }}</p>
+                    <p>{{ illusion.explanation }}</p>
                 </div>
 
                 {% for option in illusion.option.all %}
                 {% if option.is_correct %}
                 <div class="analysis-item">
                     <h3 class="analysis-title">Верный ответ — {{ option.letter }}</h3>
-                    <p>{{ option.explanation }}</p>
+                    <p>{{ illusion.explanation }}</p>
                 </div>
                 {% endif %}
                 {% endfor %}

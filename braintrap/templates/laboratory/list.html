@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Дела{% endblock %}
+{% block title %}Иллюзии{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -25,7 +25,7 @@
                 </div>
                 <h2 class="case-title">{{ illusion.title }}</h2>
                 <img src="{{ illusion.get_image_400x300.url }}" alt="{{ illusion.get_image_400x300.url }}" style="border-radius: 25px; border: 6px #ccc solid;/"/>
-                <p class="case-statement">{{ illusion.statement|truncatechars:140 }}</p>
+                <p class="case-statement">{{ illusion.question|truncatechars:140 }}</p>
                 <div class="case-footer">
                     {% if illusion.id in correct %}
                     <a href="{% url 'laboratory:illusion_detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
