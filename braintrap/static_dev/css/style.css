@@ -994,3 +994,9 @@ button.case-start {
     border: 1.5px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
 }
+
+.illusion-image {
+    width: 100%;
+    border-radius: 36px;
+    border: 5px #ccc solid;
+}

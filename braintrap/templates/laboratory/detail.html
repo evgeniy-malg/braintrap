@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ illusion.title }}{% endblock %}
+
+{% block content %}
+<div class="case-sheet">
+    <div class="case-sheet-inner">
+        <a href="{% url 'laboratory:illusion' %}#{{ illusion.id }}" class="back-link">← Все иллюзии</a>
+
+        <div class="case-header">
+            <div class="case-number">Иллюзия №{{ illusion.id|stringformat:"03d" }}</div>
+        </div>
+
+        <h1 class="case-sheet-title">{{ illusion.title }}</h1>
+        <img src="{{ illusion.get_image_800x600_noop.url }}" alt="{{ illusion.get_image_800x600_noop.url }}" style="border-radius: 50px; border: 12px #ccc solid;/">
+
+        {% if answer %}
+            <h2 class="section-title">Варианты</h2>
+            {% for option in illusion.option.all %}
+            <div class="option-review">
+                <span class="option-letter">{{ option.letter }}</span>
+                <span>{{ option.text }}</span>
+                {% if option.is_correct %}
+                <img src="{% static 'images/stamp-verified.png' %}" alt="Верно" class="stamp">
+                {% elif option == answer.option %}
+                <img src="{% static 'images/stamp-false.png' %}" alt="Неверно" class="stamp">
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if answer.option.is_correct %}
+            <div class="analysis analysis-success">
+                <h2 class="analysis-heading">Верно</h2>
+                {% for option in illusion.option.all %}
+                {% if option.is_correct %}
+                <p>{{ option.explanation }}</p>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="analysis analysis-fail">
+                <h2 class="analysis-heading">Неверно</h2>
+
+                <div class="analysis-item">
+                    <h3 class="analysis-title">
+                        Твой ответ — {{ answer.option.letter }}. Неверно
+                    </h3>
+                    <p>{{ answer.option.explanation }}</p>
+                </div>
+
+                {% for option in illusion.option.all %}
+                {% if option.is_correct %}
+                <div class="analysis-item">
+                    <h3 class="analysis-title">Верный ответ — {{ option.letter }}</h3>
+                    <p>{{ option.explanation }}</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% elif user.is_authenticated %}
+            <h2 class="section-title">Что ты видишь?</h2>
+            <p class="section-hint">Выбери что на самом деле.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for option in illusion.option.all %}
+                <label class="option-choice">
+                    <input type="radio" name="option" value="{{ option.id }}">
+                    <span class="option-letter">{{ option.letter }}</span>
+                    <span>{{ option.text }}</span>
+                </label>
+                {% endfor %}
+
+                {% for error in form.option.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+                <button type="submit" class="case-start">Ответить</button>
+            </form>
+        {% else %}
+            <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на иллюзию.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
