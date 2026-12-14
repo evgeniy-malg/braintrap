@@ -38,7 +38,7 @@ def signup(request):
                     f'Вы и {invite.user.username} теперь в списке друзей!',
                 )
 
-        return redirect(reverse('stats:profile'))
+        return redirect('stats:profile')
 
     return render(request, 'users/signup.html', context)
 

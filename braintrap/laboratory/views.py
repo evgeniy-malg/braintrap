@@ -81,10 +81,8 @@ def illusion_detail(request, pk):
         form = AnswerForm(request.POST, illusion=illusion)
         context['form'] = form
         return redirect(
-            django.urls.reverse_lazy(
-                'laboratory:illusion_detail',
-                args=[illusion.pk],
-            ),
+            'laboratory:illusion_detail',
+            args=[illusion.pk],
         )
 
     return render(request, template, context)
