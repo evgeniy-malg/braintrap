@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
-from laboratory.models import Illusion, IllusionAnswer, IllusionOption
+from illusions.models import Illusion, IllusionAnswer, IllusionOption
 
 __all__ = ()
 

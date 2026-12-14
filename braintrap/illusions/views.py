@@ -5,8 +5,8 @@ __all__ = (
 
 from django.shortcuts import redirect, render
 import django.urls
-from laboratory.forms import AnswerForm
-from laboratory.models import Illusion, IllusionAnswer
+from illusions.forms import AnswerForm
+from illusions.models import Illusion, IllusionAnswer
 
 
 def __dir__():
@@ -14,7 +14,7 @@ def __dir__():
 
 
 def illusion(request):
-    template = 'laboratory/list.html'
+    template = 'illusion/list.html'
     illusions = Illusion.objects.filter(is_published=True).order_by('id')
     wrong = []
     correct = []
@@ -38,7 +38,7 @@ def illusion(request):
 
 
 def illusion_detail(request, pk):
-    template = 'laboratory/detail.html'
+    template = 'illusion/detail.html'
     context = {
         'answer': None,
         'form': None,
@@ -81,7 +81,7 @@ def illusion_detail(request, pk):
         form = AnswerForm(request.POST, illusion=illusion)
         context['form'] = form
         return redirect(
-            'laboratory:illusion_detail',
+            'illusions:detail',
             args=[illusion.pk],
         )
 

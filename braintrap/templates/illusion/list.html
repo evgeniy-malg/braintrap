@@ -28,15 +28,15 @@
                 <p class="case-statement">{{ illusion.question|truncatechars:140 }}</p>
                 <div class="case-footer">
                     {% if illusion.id in correct %}
-                    <a href="{% url 'laboratory:illusion_detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
                         <img src="{% static 'images/stamp-verified.png' %}" alt="Раскрыто верно" class="case-stamp">
                     </a>
                     {% elif illusion.id in wrong %}
-                    <a href="{% url 'laboratory:illusion_detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
                         <img src="{% static 'images/stamp-false.png' %}" alt="Раскрыто неверно" class="case-stamp">
                     </a>
                     {% else %}
-                    <a href="{% url 'laboratory:illusion_detail' illusion.pk %}" class="case-start">К иллюзии →</a>
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-start">К иллюзии →</a>
                     {% endif %}
                 </div>
             </div>

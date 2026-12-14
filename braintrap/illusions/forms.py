@@ -1,5 +1,5 @@
 from django import forms
-from laboratory.models import IllusionAnswer
+from illusions.models import IllusionAnswer
 
 __all__ = ('AnswerForm',)
 

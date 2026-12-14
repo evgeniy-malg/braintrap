@@ -13,6 +13,7 @@ urlpatterns = [
         name='lab',
     ),
     path('lab/interrogations/', include('interrogations.urls')),
+    path('lab/illusion/', include('illusions.urls')),
     path('shop/', include('shop.urls')),
     path('admin/', admin.site.urls),
     path('stats/', include('stats.urls')),
@@ -20,6 +21,7 @@ urlpatterns = [
     path('users/', include('users.urls')),
     path('tz_detect/', include('tz_detect.urls')),
 ]
+
 urlpatterns = (
     static(
         settings.MEDIA_URL,

@@ -26,7 +26,7 @@ INSTALLED_APPS = [
     'cases.apps.CasesConfig',
     'homepage.apps.HomepageConfig',
     'interrogations.apps.InterrogationsConfig',
-    'laboratory.apps.LaboratoryConfig',
+    'illusions.apps.IllusionsConfig',
     'shop.apps.ShopConfig',
     'stats.apps.StatsConfig',
     'traps.apps.TrapsConfig',

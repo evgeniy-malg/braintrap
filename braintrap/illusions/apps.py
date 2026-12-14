@@ -1,4 +1,4 @@
-__all__ = ('LaboratoryConfig',)
+__all__ = ('IllusionsConfig',)
 
 
 from django.apps import AppConfig
@@ -8,6 +8,6 @@ def __dir__():
     return __all__
 
 
-class LaboratoryConfig(AppConfig):
+class IllusionsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'laboratory'
+    name = 'illusions'
