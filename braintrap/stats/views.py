@@ -1,12 +1,13 @@
-__all__ = ('get_rank', 'profile_view')
+__all__ = ('get_rank', 'profile_view', 'spy_room_view')
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
-from django.shortcuts import render
+from django.db.models import Count
+from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from cases.models import Confidence, Option, Verdict
-from stats.services import get_leaderboards_context
+from cases.models import Option, Verdict
+from stats.models import StatGuess
+from stats.services import get_leaderboards_context, get_spy_room_context
 from traps.models import Trap
 from users.models import UserInvite
 
@@ -43,12 +44,9 @@ def profile_view(request):
     shown_by_trap = {row['trap_id']: row['shown'] for row in shown_qs}
 
     caught_qs = (
-        Confidence.objects.filter(
-            verdict__user=user,
-            option__trap__isnull=False,
-        )
+        verdicts.filter(option__trap__isnull=False)
         .values('option__trap_id')
-        .annotate(caught=Sum('value'))
+        .annotate(caught=Count('id'))
     )
     caught_by_trap = {
         row['option__trap_id']: row['caught'] for row in caught_qs
@@ -58,13 +56,12 @@ def profile_view(request):
     for trap in Trap.objects.all():
         shown = shown_by_trap.get(trap.id, 0)
         caught = caught_by_trap.get(trap.id, 0)
-        pull = round(caught / shown) if shown else 0
-        resistance = 100 - pull if shown else 0
+        resistance = round((1 - caught / shown) * 100) if shown else 0
         trap_stats.append(
             {
                 'name': trap.name,
                 'shown': shown,
-                'pull': pull,
+                'caught': caught,
                 'resistance': resistance,
             },
         )
@@ -86,6 +83,48 @@ def profile_view(request):
     }
 
     return render(request, 'stats/profile.html', context)
+
+
+@login_required
+def spy_room_view(request):
+    selected_key = request.GET.get('q')
+
+    if request.method == 'POST':
+        kind = request.POST.get('kind')
+        target_id = request.POST.get('target_id')
+        raw_guess = request.POST.get('guess', '50')
+
+        allowed_kinds = {
+            StatGuess.Kind.LIFE,
+            StatGuess.Kind.CASE_SOLVED,
+            StatGuess.Kind.TRAP_CAUGHT,
+        }
+
+        if kind in allowed_kinds and target_id and target_id.isdigit():
+            try:
+                guess_val = max(0, min(100, int(raw_guess)))
+            except ValueError:
+                guess_val = 50
+
+            key = f'{kind}:{target_id}'
+            temp_ctx = get_spy_room_context(request.user, selected_key=key)
+            q_obj = temp_ctx['current_q']
+
+            if q_obj and q_obj['key'] == key:
+                StatGuess.objects.update_or_create(
+                    user=request.user,
+                    kind=kind,
+                    target_id=int(target_id),
+                    defaults={
+                        'guess': guess_val,
+                        'actual': q_obj['actual'],
+                    },
+                )
+
+            return redirect(f"{reverse('stats:room')}?q={key}")
+
+    context = get_spy_room_context(request.user, selected_key=selected_key)
+    return render(request, 'stats/room.html', context)
 
 
 def __dir__():
