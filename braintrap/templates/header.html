@@ -6,7 +6,7 @@
         <span class="logo-tagline">Тренажёр критического мышления</span>
     </a>
 
-    {% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+    {% with app=request.resolver_match.app_name %}
     <nav class="sidebar-nav">
         <a class="sidebar-link {% if app == 'homepage' %}active{% endif %}" href="{% url 'homepage:main' %}">
             <i data-lucide="house"></i>
@@ -20,14 +20,18 @@
             <i data-lucide="folder-open"></i>
             Дела
         </a>
+        <a class="sidebar-link {% if app == 'interrogations' %}active{% endif %}" href="{% url 'interrogations:list' %}">
+            <i data-lucide="message-square"></i>
+            Лаборатория
+        </a>
+        <a class="sidebar-link {% if app == 'shop' %}active{% endif %}" href="{% url 'shop:list' %}">
+            <i data-lucide="shopping-bag"></i>
+            Магазин
+        </a>
         {% if user.is_authenticated %}
-            <a class="sidebar-link {% if app == 'stats' and url_name == 'profile' %}active{% endif %}" href="{% url 'stats:profile' %}">
+            <a class="sidebar-link {% if app == 'stats' %}active{% endif %}" href="{% url 'stats:profile' %}">
                 <i data-lucide="trophy"></i>
                 Профиль
-            </a>
-            <a class="sidebar-link {% if app == 'stats' and url_name == 'room' %}active{% endif %}" href="{% url 'stats:room' %}">
-                <i data-lucide="radar"></i>
-                Комната
             </a>
         {% endif %}
         {% if user.is_superuser %}

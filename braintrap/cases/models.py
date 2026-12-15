@@ -1,10 +1,18 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator
 from django.db import models
 
 from traps.models import Trap
 
-__all__ = ('Case', 'Category', 'Confidence', 'Option', 'Verdict')
+__all__ = (
+    'Case',
+    'CaseQuerySet',
+    'Category',
+    'Confidence',
+    'Option',
+    'Verdict',
+)
 
 
 def __dir__():
@@ -31,6 +39,11 @@ class Category(models.Model):
         return self.name
 
 
+class CaseQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+
 class Case(models.Model):
     title = models.CharField('название', max_length=150)
     statement = models.TextField('заявление')
@@ -42,6 +55,8 @@ class Case(models.Model):
         verbose_name='категория',
     )
     is_published = models.BooleanField('опубликовано', default=True)
+
+    objects = CaseQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'дело'
@@ -121,13 +136,32 @@ class Verdict(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+        if (
+            self.case_id
+            and self.option_id
+            and self.option.case_id != self.case_id
+        ):
+            raise ValidationError(
+                {
+                    'option': (
+                        'Выбранный вариант относится к другому делу.'
+                    ),
+                },
+            )
+
     def __str__(self):
         return f'{self.user} — {self.case}'
 
     @property
     def score(self):
+        confidences = list(self.confidences.all())
+        if not confidences:
+            return 0
+
         total = 0
-        for confidence in self.confidences.all():
+        for confidence in confidences:
             target = 1 if confidence.option.is_correct else 0
             total += (confidence.value / 100 - target) ** 2
 
@@ -162,6 +196,21 @@ class Confidence(models.Model):
                 name='unique_verdict_option',
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        if (
+            self.verdict_id
+            and self.option_id
+            and self.option.case_id != self.verdict.case_id
+        ):
+            raise ValidationError(
+                {
+                    'option': (
+                        'Вариант процента относится к другому делу.'
+                    ),
+                },
+            )
 
     def __str__(self):
         return f'{self.option.letter}: {self.value}%'

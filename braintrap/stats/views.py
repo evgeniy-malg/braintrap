@@ -1,12 +1,13 @@
 __all__ = ('get_rank', 'profile_view', 'spy_room_view')
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Avg
+from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from cases.models import Confidence, Verdict
 from stats.models import StatGuess
+from stats.schemas import TrapStat
 from stats.services import get_leaderboards_context, get_spy_room_context
 from traps.models import Trap
 from users.models import UserInvite
@@ -40,23 +41,25 @@ def profile_view(request):
             option__trap__isnull=False,
         )
         .values('option__trap_id')
-        .annotate(avg_conf=Avg('value'))
+        .annotate(
+            avg_conf=Avg('value'),
+            shown=Count('id'),
+        )
     )
-    avg_conf_by_trap = {
-        row['option__trap_id']: row['avg_conf'] for row in conf_qs
-    }
+    stats_by_trap = {row['option__trap_id']: row for row in conf_qs}
 
     trap_stats = []
 
     for trap in Trap.objects.all():
-        avg_conf = avg_conf_by_trap.get(trap.id)
-        resistance = round(100 - avg_conf) if avg_conf is not None else 0
-        trap_stats.append(
-            {
-                'name': trap.name,
-                'resistance': resistance,
-            },
+        row = stats_by_trap.get(trap.id)
+        shown = row['shown'] if row else 0
+        pull = (
+            round(row['avg_conf'])
+            if row and row['avg_conf'] is not None
+            else 0
         )
+        stat = TrapStat(name=trap.name, shown=shown, pull=pull)
+        trap_stats.append(stat.model_dump(mode='json'))
 
     invite, _ = UserInvite.objects.get_or_create(user=user)
     invite_url = request.build_absolute_uri(
@@ -103,7 +106,7 @@ def spy_room_view(request):
             q_obj = temp_ctx['current_q']
 
             if q_obj and q_obj['key'] == key:
-                StatGuess.objects.update_or_create(
+                StatGuess.objects.get_or_create(
                     user=request.user,
                     kind=kind,
                     target_id=int(target_id),

@@ -80,7 +80,11 @@
             {% endif %}
         {% elif user.is_authenticated %}
             <h2 class="section-title">Насколько ты уверен?</h2>
-            <p class="section-hint">Распредели 100% между вариантами. Двигай ползунок — остальные подстроятся сами.</p>
+            <p class="section-hint">
+                Распредели 100% между четырьмя версиями. Мы засчитаем ту, которой ты доверяешь больше всего.
+                У одного варианта должно быть больше процентов, чем у каждого из остальных. Например, 40/30/20/10.
+                Двигай ползунок — остальные подстроятся сами.
+            </p>
 
             <form method="post">
                 {% csrf_token %}
@@ -99,17 +103,22 @@
                 <p class="form-error">{{ error }}</p>
                 {% endfor %}
 
-                <button type="submit" class="case-start">Раскрыть дело →</button>
+                <button type="submit" class="case-start" id="confidence-submit">Раскрыть дело →</button>
             </form>
 
             <script>
                 const sliders = [...document.querySelectorAll('.confidence-slider')];
+                const submit = document.getElementById('confidence-submit');
 
                 const showValues = () => {
                     sliders.forEach((slider) => {
                         const row = slider.closest('.confidence-row');
                         row.querySelector('.confidence-value').textContent = slider.value + '%';
                     });
+
+                    const values = sliders.map((s) => Number(s.value));
+                    const top = Math.max(...values);
+                    submit.disabled = values.filter((v) => v === top).length > 1;
                 };
 
                 sliders.forEach((slider) => {
@@ -130,6 +139,8 @@
                         showValues();
                     });
                 });
+
+                showValues();
             </script>
         {% else %}
             <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на дело.</p>

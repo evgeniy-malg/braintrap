@@ -10,22 +10,27 @@
 
         <form method="post" action="{% url 'users:signup' %}" class="auth-form">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
             {% for error in form.non_field_errors %}
-                <div class="auth-error">{{ error }}</div>
+            <div class="auth-error">{{ error }}</div>
             {% endfor %}
 
             {% for field in form %}
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}
-                    <div class="auth-error">{{ error }}</div>
-                {% endfor %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+            <div class="auth-error">{{ error }}</div>
+            {% endfor %}
             {% endfor %}
 
             <button type="submit" class="case-start auth-button">Зарегистрироваться →</button>
         </form>
 
-        <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'users:login' %}">Войди</a></p>
+        <p class="auth-switch">
+            Уже есть аккаунт?
+            <a href="{% url 'users:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войди</a>
+        </p>
     </div>
 </div>
 {% endblock %}

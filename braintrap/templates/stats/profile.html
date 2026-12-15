@@ -98,7 +98,6 @@
             </div>
         </div>
     </div>
-</div>
 
 {{ trap_stats|json_script:"trap-stats-data" }}
 <script>
@@ -219,9 +218,8 @@
     <p class="text-secondary mb-3">Отправь ссылку другу — после перехода вы автоматически появитесь друг у друга в
         рейтинге</p>
 
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <input type="text" id="invite-link-input" class="form-control" value="{{ invite_url }}" readonly
-               style="max-width: 440px; background: rgba(255,255,255,0.08); color: #ecebe6; border-color: rgba(255,255,255,0.25);">
+    <div class="invite-row mb-3">
+        <input type="text" id="invite-link-input" class="invite-input" value="{{ invite_url }}" readonly>
         <button type="button" class="case-start border-0" onclick="copyInviteLink(this)">
             Скопировать ссылку
         </button>
@@ -243,6 +241,7 @@
     {% else %}
     <p class="text-secondary mb-0">Пока никого нет. Поделись ссылкой выше, чтобы начать гонку с друзьями!</p>
     {% endif %}
+</div>
 </div>
 
 <script>

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Комната допроса{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="page-head">
+        <h1 class="page-title">
+            Комната допроса
+            <i data-lucide="siren" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Слушай внимательно. Сверяй с уликами. Не путай подозрение с доказательством.</p>
+        {% include 'includes/decor.html' %}
+        <div class="room-panel mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="room-badge mb-2">Мини-игра · Статистика из жизни</span>
+                <h2 class="section-title mb-1">Комната интуиции</h2>
+                <p class="text-secondary mb-0">
+                    Угадай, как отвечают люди в реальных исследованиях, и сравни точность с друзьями.
+                </p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'stats:room' %}" class="case-start">Войти в комнату →</a>
+            {% else %}
+            <a href="{% url 'users:login' %}?next={% url 'stats:room' %}" class="case-start">Войти в комнату →</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for interrogation in interrogations %}
+        <div class="col">
+            <div class="case-card" style="animation-delay: {% widthratio forloop.counter0 1 80 %}ms">
+                <div class="case-header">
+                    <div class="case-number">Допрос №{{ interrogation.id|stringformat:"03d" }}</div>
+                    <span class="difficulty difficulty-{{ interrogation.difficulty }}">
+                        {{ interrogation.get_difficulty_display }}
+                    </span>
+                </div>
+                <a href="{% url 'interrogations:detail' interrogation.pk %}" class="card-cover" tabindex="-1"
+                   aria-hidden="true"></a>
+                <h2 class="case-title">{{ interrogation.title }}</h2>
+                <p class="case-statement">{{ interrogation.story|truncatewords:22 }}</p>
+                <div class="case-footer">
+                    <span class="case-category">
+                        <i data-lucide="users" class="case-category-icon"></i>
+                        Подозреваемых: {{ interrogation.suspects_count }}
+                    </span>
+
+                    {% if interrogation.steps_count and interrogation.done == interrogation.steps_count %}
+                    <a href="{% url 'interrogations:detail' interrogation.pk %}" class="case-start">
+                        Итог: {{ interrogation.points }} / {{ interrogation.max_points }}
+                    </a>
+                    {% elif interrogation.done %}
+                    <a href="{% url 'interrogations:detail' interrogation.pk %}" class="case-start">Продолжить →</a>
+                    {% else %}
+                    <a href="{% url 'interrogations:detail' interrogation.pk %}" class="case-start">Начать допрос →</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="page-subtitle">Допросов пока нет.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
