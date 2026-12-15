@@ -24,6 +24,7 @@ body {
     font-size: 1.4rem;
     font-weight: 500;
     margin-bottom: 2.5rem;
+    padding-right: 2rem;
 }
 
 .categories {
@@ -214,26 +215,41 @@ body {
 }
 
 .page-head {
-    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
 }
 
-.decor-layer {
-    position: absolute;
-    top: -1rem;
-    right: 0;
-    width: 50%;
-    height: calc(100% + 1rem);
-    pointer-events: none;
+.page-head-text {
+    min-width: 0;
 }
 
-.decor {
-    position: absolute;
+.ad-banner {
+    flex: 0 0 28rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 11rem;
+    margin-top: -1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 2rem;
+    border: 2px solid rgba(242, 201, 76, 0.5);
+    border-radius: 24px;
+}
+
+.ad-text {
+    margin: 0;
     color: #ecebe6;
-    opacity: 0.3;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.25;
+    padding-left: 2.25rem;
 }
 
 @media (max-width: 992px) {
-    .decor-layer {
+    .ad-banner {
         display: none;
     }
 }
@@ -2009,4 +2025,145 @@ a.room-card:hover {
     font-family: 'Unbounded', sans-serif;
     font-size: 1.3rem;
     font-weight: 700;
+}
+
+.room-panel {
+    padding: 1.5rem;
+    background-color: rgba(22, 24, 27, 0.7);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    color: #ecebe6;
+}
+
+.room-badge {
+    display: inline-block;
+    padding: 0.25rem 0.85rem;
+    background-color: rgba(242, 201, 76, 0.14);
+    border: 1px solid #f2c94c;
+    border-radius: 999px;
+    color: #f2c94c;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.room-slider-box,
+.room-reveal-box {
+    padding: 1.25rem 1.5rem;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+}
+
+.room-percent-display {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #f2c94c;
+    line-height: 1;
+}
+
+.room-range {
+    width: 100%;
+    accent-color: #f2c94c;
+    cursor: pointer;
+}
+
+.room-stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+}
+
+.room-scale-wrap {
+    padding: 1.75rem 0.5rem 0.5rem;
+}
+
+.room-scale-bar {
+    position: relative;
+    height: 12px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+}
+
+.room-scale-fill {
+    height: 100%;
+    background-color: rgba(242, 201, 76, 0.35);
+    border-radius: 999px;
+}
+
+.room-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #16181b;
+}
+
+.room-marker span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 8px;
+}
+
+.room-marker.is-actual {
+    background-color: #f2c94c;
+}
+
+.room-marker.is-actual span {
+    bottom: 22px;
+    background-color: #f2c94c;
+    color: #2b2f36;
+}
+
+.room-marker.is-me {
+    background-color: #ecebe6;
+}
+
+.room-marker.is-me span {
+    top: 22px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ecebe6;
+}
+
+.dossier-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    background-color: rgba(22, 24, 27, 0.7);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    transition: border-color 0.2s;
+}
+
+.dossier-row.is-self {
+    border-color: #f2c94c;
+    background-color: rgba(242, 201, 76, 0.08);
+}
+
+.room-tag {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: #f2c94c;
+    color: #2b2f36;
+}
+
+.room-tag.is-friend {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ecebe6;
+}
+
+.room-wide .feature-link {
+    white-space: nowrap;
 }

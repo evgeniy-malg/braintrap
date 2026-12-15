@@ -2,12 +2,15 @@ import datetime
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import connection, DatabaseError
+from django.forms import inlineformset_factory
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
+from cases.admin import ConfidenceFormSet
 from cases.forms import ConfidenceForm
 from cases.models import Case, Category, Confidence, Option, Verdict
 from cases.views import CaseDetailView
@@ -18,6 +21,7 @@ __all__ = (
     'CaseOfDayTimezoneTests',
     'ConfidenceTests',
     'PublishedTests',
+    'VerdictOptionValidationTests',
 )
 
 
@@ -319,3 +323,80 @@ class CaseOfDayTimezoneTests(TestCase):
         session['detected_tz'] = 'Asia/Yekaterinburg'
         session.save()
         self.assertEqual(self.get_case_of_day(), self.expected(14))
+
+
+class VerdictOptionValidationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(
+            username='holmes',
+            password='pass12345',
+        )
+        trap = Trap.objects.create(name='Ловушка', description='Описание')
+        cls.case1 = Case.objects.create(title='Дело 1', statement='Текст 1')
+        cls.case2 = Case.objects.create(title='Дело 2', statement='Текст 2')
+
+        cls.c1_options = [
+            Option.objects.create(
+                case=cls.case1,
+                letter=letter,
+                text=f'Дело 1 — {letter}',
+                is_correct=letter == 'A',
+                trap=None if letter == 'A' else trap,
+                explanation='Разбор',
+            )
+            for letter in 'ABCD'
+        ]
+        cls.c2_options = [
+            Option.objects.create(
+                case=cls.case2,
+                letter=letter,
+                text=f'Дело 2 — {letter}',
+                is_correct=letter == 'A',
+                trap=None if letter == 'A' else trap,
+                explanation='Разбор',
+            )
+            for letter in 'ABCD'
+        ]
+
+    def test_verdict_rejects_option_from_another_case(self):
+        verdict = Verdict(
+            user=self.user,
+            case=self.case2,
+            option=self.c1_options[0],
+        )
+        with self.assertRaises(ValidationError):
+            verdict.full_clean()
+
+    def test_confidence_formset_rejects_swapped_option_from_another_case(self):
+        verdict = Verdict.objects.create(
+            user=self.user,
+            case=self.case1,
+            option=self.c1_options[0],
+        )
+        formset_cls = inlineformset_factory(
+            Verdict,
+            Confidence,
+            formset=ConfidenceFormSet,
+            fields=('option', 'value'),
+            extra=4,
+        )
+        swapped_options = [
+            self.c1_options[0],
+            self.c1_options[1],
+            self.c1_options[2],
+            self.c2_options[3],
+        ]
+        values = [70, 10, 10, 10]
+        data = {
+            'confidences-TOTAL_FORMS': '4',
+            'confidences-INITIAL_FORMS': '0',
+            'confidences-MIN_NUM_FORMS': '0',
+            'confidences-MAX_NUM_FORMS': '4',
+        }
+        for idx, (opt, val) in enumerate(zip(swapped_options, values)):
+            data[f'confidences-{idx}-option'] = opt.id
+            data[f'confidences-{idx}-value'] = val
+
+        formset = formset_cls(data, instance=verdict, prefix='confidences')
+        self.assertFalse(formset.is_valid())

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Приглашение в друзья — BrainTrap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="room-panel mx-auto text-center" style="max-width: 540px;">
+        <div class="room-badge mb-3">Приглашение в команду</div>
+
+        <h1 class="section-title justify-content-center mb-2">
+            Детектив <span class="logo-accent">{{ invite.user.username }}</span> зовёт вас в друзья
+        </h1>
+        <p class="text-secondary mb-4">
+            После подтверждения вы сможете сравнивать точность расследований и прогресс в рейтинге.
+        </p>
+
+        {% if not user.is_authenticated %}
+        <p class="small text-secondary mb-4">
+            Войдите или зарегистрируйтесь, чтобы принять приглашение.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'users:login' %}?next={{ request.path }}" class="case-start">
+                Войти и принять
+            </a>
+            <a href="{% url 'users:signup' %}?next={{ request.path }}" class="sidebar-button"
+               style="width: auto; padding: 0.7rem 1.4rem;">
+                Регистрация
+            </a>
+        </div>
+        {% elif is_self %}
+        <p class="text-secondary mb-3">Это ваша собственная ссылка-приглашение.</p>
+        <a href="{% url 'stats:profile' %}" class="case-start">Вернуться в профиль</a>
+        {% elif already_friends %}
+        <p class="mb-3" style="color: #f2c94c;">Вы уже друзья с {{ invite.user.username }}.</p>
+        <a href="{% url 'stats:profile' %}" class="case-start">Перейти в профиль</a>
+        {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="case-start">Добавить в друзья</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
