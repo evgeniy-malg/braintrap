@@ -145,9 +145,7 @@ class Verdict(models.Model):
         ):
             raise ValidationError(
                 {
-                    'option': (
-                        'Выбранный вариант относится к другому делу.'
-                    ),
+                    'option': ('Выбранный вариант относится к другому делу.'),
                 },
             )
 
@@ -206,9 +204,7 @@ class Confidence(models.Model):
         ):
             raise ValidationError(
                 {
-                    'option': (
-                        'Вариант процента относится к другому делу.'
-                    ),
+                    'option': ('Вариант процента относится к другому делу.'),
                 },
             )
 

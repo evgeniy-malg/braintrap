@@ -53,9 +53,7 @@ def signup(request):
 
 def accept_invite(request, code):
     invite = get_object_or_404(UserInvite, code=code)
-    is_self = (
-        request.user.is_authenticated and invite.user == request.user
-    )
+    is_self = request.user.is_authenticated and invite.user == request.user
     already_friends = (
         request.user.is_authenticated
         and not is_self
