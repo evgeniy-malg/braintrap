@@ -6,7 +6,7 @@
 {% block content %}
 <div class="case-sheet">
     <div class="case-sheet-inner">
-        <a href="{% url 'cases:list' %}" class="back-link">← Все дела</a>
+        <a href="{% url 'cases:list' %}#{{ case.id }}" class="back-link">← Все дела</a>
 
         <div class="case-header">
             <div class="case-number">Дело №{{ case.id|stringformat:"03d" }}</div>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Комната иллюзий{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="page-head">
+        <h1 class="page-title">
+            Комната иллюзий
+            <i data-lucide="eye" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Глаза тоже врут. Реши, чему верить: тому, что видишь, или тому, что есть.</p>
+        {% include 'includes/decor.html' %}
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for illusion in illusions %}
+        <div class="col">
+            <div class="case-card" style="animation-delay: {% widthratio forloop.counter0 1 80 %}ms">
+                <a href="{% url 'illusions:detail' illusion.pk %}" class="card-cover" tabindex="-1" aria-hidden="true"></a>
+                <div class="case-header">
+                    <div class="case-number">Иллюзия №{{ illusion.id|stringformat:"03d" }}</div>
+                    <i data-lucide="eye" class="case-icon"></i>
+                </div>
+                <h2 class="case-title">{{ illusion.title }}</h2>
+                <img src="{{ illusion.small_image.url }}" alt="{{ illusion.title }}" class="illusion-thumb">
+                <p class="case-statement">{{ illusion.question }}</p>
+                <div class="case-footer">
+                    <span class="case-category">+{{ illusion.xp }} XP</span>
+                    {% if illusion.id in correct %}
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-verified.png' %}" alt="Верно" class="case-stamp">
+                    </a>
+                    {% elif illusion.id in wrong %}
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-stamp-link" title="Посмотреть разбор">
+                        <img src="{% static 'images/stamp-false.png' %}" alt="Неверно" class="case-stamp">
+                    </a>
+                    {% else %}
+                    <a href="{% url 'illusions:detail' illusion.pk %}" class="case-start">Смотреть →</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="page-subtitle">Иллюзий пока нет.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

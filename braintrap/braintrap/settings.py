@@ -21,25 +21,28 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'sorl.thumbnail',
     'tz_detect',
     'cases.apps.CasesConfig',
-    'interrogations.apps.InterrogationsConfig',
-    'shop.apps.ShopConfig',
     'homepage.apps.HomepageConfig',
+    'interrogations.apps.InterrogationsConfig',
+    'illusions.apps.IllusionsConfig',
+    'shop.apps.ShopConfig',
     'stats.apps.StatsConfig',
     'traps.apps.TrapsConfig',
     'users.apps.UsersConfig',
+    'django_cleanup.apps.CleanupConfig',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'tz_detect.middleware.TimezoneMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'tz_detect.middleware.TimezoneMiddleware',
 ]
 
 ROOT_URLCONF = 'braintrap.urls'
@@ -107,6 +110,9 @@ TZ_DETECT_RELOAD = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static_dev']
 STATIC_ROOT = BASE_DIR / 'static'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
