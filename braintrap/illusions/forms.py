@@ -1,4 +1,5 @@
 from django import forms
+
 from illusions.models import IllusionAnswer
 
 __all__ = ('AnswerForm',)
@@ -12,9 +13,10 @@ class AnswerForm(forms.ModelForm):
     class Meta:
         model = IllusionAnswer
         fields = ('option',)
+        error_messages = {
+            'option': {'required': 'Выбери один вариант.'},
+        }
 
     def __init__(self, *args, illusion, **kwargs):
         super().__init__(*args, **kwargs)
-        option = self.fields['option']
-        option.queryset = illusion.option.all()
-        option.error_messages['required'] = 'Выберите один вариант.'
+        self.fields['option'].queryset = illusion.options.all()

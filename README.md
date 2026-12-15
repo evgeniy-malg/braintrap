@@ -74,11 +74,12 @@ copy .env.example .env
 cd braintrap
 python3 manage.py migrate
 python3 manage.py loaddata fixtures/data.json
+python3 manage.py loaddata fixtures/illusions.json
 python3 manage.py createsuperuser
 python3 manage.py runserver
 ```
 
-`loaddata` загружает дела, ловушки и допросы.
+`loaddata` загружает дела, ловушки, допросы и иллюзии. Картинки иллюзий уже лежат в `media/illusions`.
 На Windows пишите `python` вместо `python3`.
 
 После запуска:

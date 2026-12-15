@@ -20,7 +20,7 @@
             <i data-lucide="folder-open"></i>
             Дела
         </a>
-        <a class="sidebar-link {% if app == 'interrogations' or url_name == 'lab' %}active{% endif %}" href="{% url 'lab' %}">
+        <a class="sidebar-link {% if app == 'interrogations' or app == 'illusions' or url_name == 'lab' %}active{% endif %}" href="{% url 'lab' %}">
             <i data-lucide="flask-conical"></i>
             Лаборатория
         </a>

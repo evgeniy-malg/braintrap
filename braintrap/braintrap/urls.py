@@ -13,7 +13,7 @@ urlpatterns = [
         name='lab',
     ),
     path('lab/interrogations/', include('interrogations.urls')),
-    path('lab/illusion/', include('illusions.urls')),
+    path('lab/illusions/', include('illusions.urls')),
     path('shop/', include('shop.urls')),
     path('admin/', admin.site.urls),
     path('stats/', include('stats.urls')),

@@ -1,7 +1,6 @@
-__all__ = ('IllusionsConfig',)
-
-
 from django.apps import AppConfig
+
+__all__ = ('IllusionsConfig',)
 
 
 def __dir__():
@@ -11,3 +10,4 @@ def __dir__():
 class IllusionsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'illusions'
+    verbose_name = 'иллюзии'

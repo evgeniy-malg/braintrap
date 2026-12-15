@@ -1,0 +1,93 @@
+import io
+import shutil
+import tempfile
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings, TestCase
+from django.urls import reverse
+from PIL import Image
+
+from illusions.models import Illusion, IllusionAnswer, IllusionOption
+from shop.services import get_earned_xp
+
+__all__ = ('IllusionTests',)
+
+MEDIA_ROOT = tempfile.mkdtemp()
+
+
+def __dir__():
+    return __all__
+
+
+def make_image():
+    buffer = io.BytesIO()
+    Image.new('RGB', (40, 30), 'white').save(buffer, 'PNG')
+    return SimpleUploadedFile('test.png', buffer.getvalue())
+
+
+@override_settings(MEDIA_ROOT=MEDIA_ROOT)
+class IllusionTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(
+            username='watson',
+            password='pass12345',
+        )
+        cls.illusion = Illusion.objects.create(
+            title='Отрезки',
+            image=make_image(),
+            question='Какой длиннее?',
+            explanation='Они равны',
+            xp=10,
+        )
+        cls.right = IllusionOption.objects.create(
+            illusion=cls.illusion,
+            letter='A',
+            text='Равны',
+            is_correct=True,
+        )
+        cls.wrong = IllusionOption.objects.create(
+            illusion=cls.illusion,
+            letter='B',
+            text='Верхний',
+        )
+        cls.url = reverse('illusions:detail', args=[cls.illusion.pk])
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
+
+    def test_list(self):
+        response = self.client.get(reverse('illusions:list'))
+        self.assertContains(response, 'Отрезки')
+
+    def test_hidden_illusion_returns_404(self):
+        Illusion.objects.filter(pk=self.illusion.pk).update(
+            is_published=False,
+        )
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_guest_sees_login_hint(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Войди в аккаунт')
+
+    def test_answer_is_saved_once(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, {'option': self.wrong.pk})
+        self.assertRedirects(response, self.url)
+
+        self.client.post(self.url, {'option': self.right.pk})
+        answer = IllusionAnswer.objects.get(user=self.user)
+        self.assertEqual(answer.option, self.wrong)
+
+    def test_empty_answer_shows_error(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, {})
+        self.assertContains(response, 'Выбери один вариант.')
+
+    def test_correct_answer_gives_xp(self):
+        self.client.force_login(self.user)
+        self.client.post(self.url, {'option': self.right.pk})
+        self.assertEqual(get_earned_xp(self.user), 10)

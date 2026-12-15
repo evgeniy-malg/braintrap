@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet
+
 from illusions.models import Illusion, IllusionAnswer, IllusionOption
 
 __all__ = ()
@@ -36,18 +37,12 @@ class IllusionOptionInline(admin.TabularInline):
 
 @admin.register(Illusion)
 class IllusionAdmin(admin.ModelAdmin):
-    list_display = (
-        'title',
-        'is_published',
-    )
+    list_display = ('title', 'xp', 'is_published')
     list_editable = ('is_published',)
     inlines = (IllusionOptionInline,)
 
 
 @admin.register(IllusionAnswer)
 class IllusionAnswerAdmin(admin.ModelAdmin):
-    list_display = (
-        'user',
-        'illusion',
-        'option',
-    )
+    list_display = ('user', 'illusion', 'option')
+    list_select_related = ('user', 'illusion', 'option')

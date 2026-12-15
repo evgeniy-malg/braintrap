@@ -17,14 +17,14 @@
     </section>
 
     <div class="rooms">
-        <div class="room-card room-soon">
+        <a href="{% url 'illusions:list' %}" class="room-card">
             <div class="room-head">
                 <img src="{% static 'images/illusion-eye.png' %}" alt="Комната иллюзий" class="room-image">
                 <h2 class="room-title">Комната<br>иллюзий</h2>
             </div>
             <p class="room-text">Глаза тоже врут. Посмотри на картинку и реши, чему верить: тому, что видишь, или тому, что есть на самом деле.</p>
-            <span class="feature-badge">Скоро</span>
-        </div>
+            <span class="feature-link">Войти →</span>
+        </a>
 
         <a href="{% url 'interrogations:list' %}" class="room-card">
             <div class="room-head">

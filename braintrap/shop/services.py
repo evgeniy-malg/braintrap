@@ -3,6 +3,7 @@ __all__ = ('get_balance', 'get_earned_xp', 'get_look')
 from django.db.models import Sum
 
 from cases.models import Verdict
+from illusions.models import IllusionAnswer
 from interrogations.models import StepAnswer
 from shop.models import Purchase, ShopItem
 
@@ -27,7 +28,12 @@ def get_earned_xp(user):
     answers = StepAnswer.objects.filter(user=user)
     interrogations_xp = sum(answer.points for answer in answers)
 
-    return cases_xp + interrogations_xp
+    illusions_xp = IllusionAnswer.objects.filter(
+        user=user,
+        option__is_correct=True,
+    ).aggregate(total=Sum('illusion__xp'))['total']
+
+    return cases_xp + interrogations_xp + (illusions_xp or 0)
 
 
 def get_balance(user):
