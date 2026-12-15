@@ -5,12 +5,14 @@
 {% block content %}
 <div class="container py-5">
     <div class="page-head">
-        <h1 class="page-title">
-            Комната допроса
-            <i data-lucide="siren" class="title-icon"></i>
-        </h1>
-        <p class="page-subtitle">Слушай внимательно. Сверяй с уликами. Не путай подозрение с доказательством.</p>
-        {% include 'includes/decor.html' %}
+        <div class="page-head-text">
+            <h1 class="page-title">
+                Комната<br>допроса
+                <i data-lucide="siren" class="title-icon"></i>
+            </h1>
+            <p class="page-subtitle">Слушай внимательно. Сверяй с уликами. Не путай подозрение с доказательством.</p>
+        </div>
+        {% include 'includes/ad.html' %}
     </div>
 
     <div class="row row-cols-1 row-cols-md-2 g-4">

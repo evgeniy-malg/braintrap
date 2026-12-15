@@ -75,11 +75,13 @@ cd braintrap
 python3 manage.py migrate
 python3 manage.py loaddata fixtures/data.json
 python3 manage.py loaddata fixtures/illusions.json
+python3 manage.py loaddata fixtures/stat_questions.json
 python3 manage.py createsuperuser
 python3 manage.py runserver
 ```
 
-`loaddata` загружает дела, ловушки, допросы и иллюзии. Картинки иллюзий уже лежат в `media/illusions`.
+`loaddata` загружает дела, ловушки, допросы, иллюзии и вопросы для комнаты интуиции.
+Картинки иллюзий уже лежат в `media/illusions`.
 На Windows пишите `python` вместо `python3`.
 
 После запуска:
@@ -101,3 +103,16 @@ black --check .
 ```bash
 python3 manage.py test
 ```
+
+## Структура базы данных
+
+![Схема базы данных](docs/db_diagram.png)
+
+Ключевые связи моделей:
+
+- **Расследования (`cases`):** каждый `Verdict` привязан к `User`, `Case` и выбранному `Option` этого же дела. Четыре
+  строки `Confidence` хранят распределение процентов (в сумме `100%`) по всем четырём `Option` того же дела.
+- **Приглашения и дружба (`users`):** `UserInvite` принадлежит одному пользователю (`OneToOneField`). Взаимная дружба
+  в `Friendship` хранится двумя направленными записями (`user -> friend` и `friend -> user`), которые создаются атомарно
+  в одной транзакции.
+

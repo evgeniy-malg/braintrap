@@ -64,15 +64,19 @@
         const scopeBtns = document.querySelectorAll('.lb-scope-btn');
         const catBtns = document.querySelectorAll('.lb-cat-btn');
 
+        function percent(value) {
+            return value.toLocaleString('ru-RU', {maximumFractionDigits: 2});
+        }
+
         function formatMetric(row, cat) {
             if (cat === 'accuracy') {
-                return `${row.accuracy}% <small class="text-secondary">(${row.solved_count}/${row.total_verdicts})</small>`;
+                return `${percent(row.accuracy)}% <small class="text-secondary">(${row.solved_count}/${row.total_verdicts})</small>`;
             }
             if (cat === 'solved') {
                 return `${row.solved_count} дел`;
             }
             if (cat === 'confidence') {
-                return `${row.confidence}%`;
+                return `${percent(row.confidence)}%`;
             }
             return '';
         }

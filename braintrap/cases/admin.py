@@ -89,6 +89,50 @@ class CaseAdmin(admin.ModelAdmin):
     inlines = (OptionInline,)
 
 
+class ConfidenceFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        rows = [
+            form.cleaned_data
+            for form in self.forms
+            if form.cleaned_data and not form.cleaned_data.get('DELETE')
+        ]
+
+        if not self.instance.case_id:
+            return
+
+        expected_ids = set(
+            self.instance.case.options.values_list('id', flat=True),
+        )
+        actual_ids = {row['option'].id for row in rows if row.get('option')}
+
+        if len(rows) != 4 or actual_ids != expected_ids:
+            raise ValidationError(
+                'Нужны проценты для всех 4 вариантов выбранного дела.',
+            )
+
+        values = [row['value'] for row in rows]
+        if sum(values) != 100:
+            raise ValidationError('Сумма уверенности должна быть ровно 100%.')
+
+        max_value = max(values)
+        if values.count(max_value) > 1:
+            raise ValidationError(
+                'У одного варианта должно быть больше процентов, '
+                'чем у каждого из остальных.',
+            )
+
+        leader = max(rows, key=lambda row: row['value'])['option']
+        if self.instance.option_id and leader.id != self.instance.option_id:
+            raise ValidationError(
+                'Выбранный вариант вердикта должен совпадать '
+                'с вариантом, у которого максимальный процент.',
+            )
+
+
 class ConfidenceInline(admin.TabularInline):
     model = Confidence
     extra = 0

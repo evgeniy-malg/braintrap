@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Лаборатория{% endblock %}
+{% block title %}Секретный этаж{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <section class="hero">
         <div class="hero-text">
-            <h1 class="page-title">Лаборатория</h1>
+            <h1 class="page-title">Секретный этаж</h1>
             <p class="page-subtitle">Здесь проверяют не знания, а то, как ты думаешь.</p>
         </div>
 
         <div class="hero-image">
-            <img src="{% static 'images/lab-hero.jpg' %}" alt="Лаборатория детектива">
+            <img src="{% static 'images/lab-hero.jpg' %}" alt="Секретный этаж детектива">
         </div>
     </section>
 
@@ -35,14 +35,14 @@
             <span class="feature-link">Войти →</span>
         </a>
 
-        <div class="room-card room-wide room-soon">
+        <a href="{% url 'stats:room' %}" class="room-card room-wide">
             <div class="room-head">
-                <img src="{% static 'images/stats-room.png' %}" alt="Комната статистики" class="room-image">
-                <h2 class="room-title">Комната<br>статистики</h2>
+                <img src="{% static 'images/stats-room.png' %}" alt="Комната интуиции" class="room-image">
+                <h2 class="room-title">Комната<br>интуиции</h2>
             </div>
-            <p class="room-text">Как думаешь, сколько людей верят, что молния не бьёт дважды в одно место? Угадай процент и узнай, насколько ты чувствуешь чужое мнение.</p>
-            <span class="feature-badge">Скоро</span>
-        </div>
+            <p class="room-text">Как думаешь, сколько людей верят, что молния не бьёт дважды в одно место? Угадай процент и сравни точность с друзьями.</p>
+            <span class="feature-link">Войти →</span>
+        </a>
     </div>
 </div>
 {% endblock %}

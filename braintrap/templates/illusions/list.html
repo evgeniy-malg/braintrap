@@ -6,12 +6,14 @@
 {% block content %}
 <div class="container py-5">
     <div class="page-head">
-        <h1 class="page-title">
-            Комната иллюзий
-            <i data-lucide="eye" class="title-icon"></i>
-        </h1>
-        <p class="page-subtitle">Глаза тоже врут. Реши, чему верить: тому, что видишь, или тому, что есть.</p>
-        {% include 'includes/decor.html' %}
+        <div class="page-head-text">
+            <h1 class="page-title">
+                Комната<br>иллюзий
+                <i data-lucide="eye" class="title-icon"></i>
+            </h1>
+            <p class="page-subtitle">Глаза тоже врут. Реши, чему верить: тому, что видишь, или тому, что есть.</p>
+        </div>
+        {% include 'includes/ad.html' %}
     </div>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">

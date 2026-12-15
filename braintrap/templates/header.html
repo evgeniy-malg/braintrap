@@ -20,12 +20,12 @@
             <i data-lucide="folder-open"></i>
             Дела
         </a>
-        <a class="sidebar-link {% if app == 'interrogations' or app == 'illusions' or url_name == 'lab' %}active{% endif %}" href="{% url 'lab' %}">
-            <i data-lucide="flask-conical"></i>
-            Лаборатория
+        <a class="sidebar-link {% if app == 'interrogations' or app == 'illusions' or url_name == 'lab' or url_name == 'room' %}active{% endif %}" href="{% url 'lab' %}">
+            <i data-lucide="key-round"></i>
+            Секретный этаж
         </a>
         {% if user.is_authenticated %}
-            <a class="sidebar-link {% if app == 'stats' %}active{% endif %}" href="{% url 'stats:profile' %}">
+            <a class="sidebar-link {% if url_name == 'profile' %}active{% endif %}" href="{% url 'stats:profile' %}">
                 <i data-lucide="trophy"></i>
                 Профиль
             </a>
@@ -62,7 +62,7 @@
                     <span class="rank-fill" style="width: {{ rank_progress }}%"></span>
                 </span>
                 {% if next_rank %}
-                <span class="sidebar-profile-next">До звания «{{ next_rank }}»: {{ rank_progress }}%</span>
+                <span class="sidebar-profile-next">До звания «{{ next_rank }}» осталось дел: {{ cases_left }}</span>
                 {% else %}
                 <span class="sidebar-profile-next">Высшее звание</span>
                 {% endif %}

@@ -68,7 +68,7 @@
 
         <div class="row g-4 align-items-center">
             <div class="col-12 col-lg-7">
-                <svg id="radarChart" viewBox="0 0 820 440" class="w-100 h-auto"></svg>
+                <svg id="radarChart" viewBox="0 0 760 620" class="w-100 h-auto"></svg>
             </div>
 
             <div class="col-12 col-lg-5">
@@ -109,9 +109,9 @@
       const trapData = JSON.parse(dataEl.textContent);
       if (!Array.isArray(trapData) || trapData.length < 3) return;
 
-      const cx = 410;
-      const cy = 220;
-      const maxR = 135;
+      const cx = 380;
+      const cy = 310;
+      const maxR = 200;
       const count = trapData.length;
       const ns = 'http://' + 'www.w3.org/2000/svg';
 
@@ -121,6 +121,21 @@
           el.setAttribute(k, v);
         }
         return el;
+      };
+
+      const splitName = (name) => {
+        const words = name.split(' ');
+        if (words.length < 2) return [name];
+
+        let best = 1;
+        for (let k = 1; k < words.length; k++) {
+          const left = words.slice(0, k).join(' ').length;
+          const right = words.slice(k).join(' ').length;
+          const bestLeft = words.slice(0, best).join(' ').length;
+          const bestRight = words.slice(best).join(' ').length;
+          if (Math.max(left, right) < Math.max(bestLeft, bestRight)) best = k;
+        }
+        return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
       };
 
       const getPoint = (index, radius) => {
@@ -163,20 +178,30 @@
           })
         );
 
-        const labelPos = getPoint(i, maxR + 18);
+        const labelPos = getPoint(i, maxR + 24);
         const cos = Math.cos(labelPos.angle);
         const anchor = cos > 0.1 ? 'start' : cos < -0.1 ? 'end' : 'middle';
 
+        const lines = [...splitName(item.name), `${item.resistance}%`];
         const label = createEl('text', {
           x: labelPos.x,
-          y: labelPos.y,
+          y: labelPos.y - ((lines.length - 1) * 21) / 2,
           fill: '#ecebe6',
-          'font-size': '13',
+          'font-size': '18',
+          'font-weight': '600',
           'font-family': 'inherit',
           'dominant-baseline': 'middle',
           'text-anchor': anchor,
         });
-        label.textContent = `${item.name} (${item.resistance}%)`;
+        lines.forEach((text, n) => {
+          const line = createEl('tspan', {x: labelPos.x, dy: n ? 21 : 0});
+          if (n === lines.length - 1) {
+            line.setAttribute('fill', '#f2c94c');
+            line.setAttribute('font-weight', '800');
+          }
+          line.textContent = text;
+          label.appendChild(line);
+        });
         svg.appendChild(label);
       });
 
@@ -192,7 +217,7 @@
           points: dataPts,
           fill: 'rgba(242, 201, 76, 0.28)',
           stroke: '#f2c94c',
-          'stroke-width': '2.5',
+          'stroke-width': '3',
         })
       );
 
@@ -202,7 +227,7 @@
           createEl('circle', {
             cx: p.x,
             cy: p.y,
-            r: '4.5',
+            r: '6',
             fill: '#f2c94c',
           })
         );

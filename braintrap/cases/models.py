@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator
 from django.db import models
 
@@ -135,6 +136,19 @@ class Verdict(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+        if (
+            self.case_id
+            and self.option_id
+            and self.option.case_id != self.case_id
+        ):
+            raise ValidationError(
+                {
+                    'option': ('Выбранный вариант относится к другому делу.'),
+                },
+            )
+
     def __str__(self):
         return f'{self.user} — {self.case}'
 
@@ -180,6 +194,19 @@ class Confidence(models.Model):
                 name='unique_verdict_option',
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        if (
+            self.verdict_id
+            and self.option_id
+            and self.option.case_id != self.verdict.case_id
+        ):
+            raise ValidationError(
+                {
+                    'option': ('Вариант процента относится к другому делу.'),
+                },
+            )
 
     def __str__(self):
         return f'{self.option.letter}: {self.value}%'
