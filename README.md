@@ -96,6 +96,13 @@ python3 manage.py runserver
 ```bash
 flake8 .
 black --check .
+djlint braintrap/templates --check
+```
+
+Если djlint нашёл неровные отступы в шаблонах, исправить их можно автоматически:
+
+```bash
+djlint braintrap/templates --reformat
 ```
 
 Тесты, из папки `braintrap`:

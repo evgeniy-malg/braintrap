@@ -1,39 +1,32 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
 {% block title %}Регистрация{% endblock %}
-
 {% block content %}
-<div class="auth-page">
+  <div class="auth-page">
     <div class="auth-card">
-        <h1 class="auth-title">Регистрация</h1>
-        <p class="auth-text">Заведи личное дело и начни расследования.</p>
-
-        <form method="post" action="{% url 'users:signup' %}" class="auth-form">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-
-            {% for error in form.non_field_errors %}
+      <h1 class="auth-title">Регистрация</h1>
+      <p class="auth-text">Заведи личное дело и начни расследования.</p>
+      <form method="post" action="{% url 'users:signup' %}" class="auth-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% for error in form.non_field_errors %}
+          <div class="auth-error">{{ error }}</div>
+        {% endfor %}
+        {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
             <div class="auth-error">{{ error }}</div>
-            {% endfor %}
-
-            {% for field in form %}
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% for error in field.errors %}
-            <div class="auth-error">{{ error }}</div>
-            {% endfor %}
-            {% if field.help_text %}
+          {% endfor %}
+          {% if field.help_text %}
             <div class="auth-help">{{ field.help_text }}</div>
-            {% endif %}
-            {% endfor %}
-
-            <button type="submit" class="case-start auth-button">Зарегистрироваться →</button>
-        </form>
-
-        <p class="auth-switch">
-            Уже есть аккаунт?
-            <a href="{% url 'users:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войди</a>
-        </p>
+          {% endif %}
+        {% endfor %}
+        <button type="submit" class="case-start auth-button">Зарегистрироваться →</button>
+      </form>
+      <p class="auth-switch">
+        Уже есть аккаунт?
+        <a href="{% url 'users:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войди</a>
+      </p>
     </div>
-</div>
+  </div>
 {% endblock %}

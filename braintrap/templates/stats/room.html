@@ -1,195 +1,176 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
 {% block title %}Комната интуиции — BrainTrap{% endblock %}
-
 {% block content %}
-<div class="container py-5">
+  <div class="container py-5">
     <div class="page-head">
-        <div class="page-head-text">
-            <h1 class="page-title">Комната<br>интуиции</h1>
-            <p class="page-subtitle">Угадай, как отвечают другие игроки, и проверь своё чутьё против друзей</p>
-        </div>
-        {% include 'includes/ad.html' %}
+      <div class="page-head-text">
+        <h1 class="page-title">
+          Комната
+          <br>
+          интуиции
+        </h1>
+        <p class="page-subtitle">Угадай, как отвечают другие игроки, и проверь своё чутьё против друзей</p>
+      </div>
+      {% include "includes/ad.html" %}
     </div>
-
     <div class="row g-4">
-        <div class="col-lg-8">
-            {% if current_q %}
-            <div class="room-panel mb-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <span class="room-badge">{{ current_q.badge }}</span>
-                    <span class="small text-secondary">
-              Отвечено вопросов: <strong class="text-light">{{ answered_count }} / {{ total_questions }}</strong>
-            </span>
-                </div>
-
-                <h2 class="section-title mb-2">{{ current_q.prompt }}</h2>
-                <p class="text-secondary mb-4">{{ current_q.hint|truncatechars:180 }}</p>
-
-                {% if not current_q.user_guess %}
-                <form method="post">
-                    {% csrf_token %}
-                    <input type="hidden" name="kind" value="{{ current_q.kind }}">
-                    <input type="hidden" name="target_id" value="{{ current_q.target_id }}">
-
-                    <div class="room-slider-box mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small text-secondary text-uppercase fw-bold">Твой прогноз</span>
-                            <span class="room-percent-display" id="guess-value">50%</span>
-                        </div>
-
-                        <input
-                                type="range"
-                                name="guess"
-                                id="guess-range"
-                                class="room-range"
-                                min="0"
-                                max="100"
-                                value="50"
-                        >
-
-                        <div class="d-flex justify-content-between small text-secondary mt-1">
-                            <span>0%</span>
-                            <span>25%</span>
-                            <span>50%</span>
-                            <span>75%</span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="case-start">Зафиксировать ответ</button>
-                </form>
-
-                {% else %}
-                <div class="room-reveal-box mb-4">
-                    <div class="row g-3 text-center mb-4">
-                        <div class="col-4">
-                            <div class="small text-secondary">Твой прогноз</div>
-                            <div class="room-stat-num">{{ current_q.user_guess.guess }}%</div>
-                        </div>
-                        <div class="col-4">
-                            <div class="small" style="color: #f2c94c;">На самом деле</div>
-                            <div class="room-stat-num" style="color: #f2c94c;">{{ current_q.actual }}%</div>
-                        </div>
-                        <div class="col-4">
-                            <div class="small text-secondary">Погрешность</div>
-                            <div class="room-stat-num">
-                                {% if current_q.user_guess.error == 0 %}
-                                В яблочко!
-                                {% else %}
-                                ±{{ current_q.user_guess.error }}%
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="room-scale-wrap mb-2">
-                        <div class="room-scale-bar">
-                            <div class="room-scale-fill" style="width: {{ current_q.actual }}%;"></div>
-                            <div class="room-marker is-actual" style="left: {{ current_q.actual }}%;"
-                                 title="Факт: {{ current_q.actual }}%">
-                                <span>Факт {{ current_q.actual }}%</span>
-                            </div>
-                            <div class="room-marker is-me" style="left: {{ current_q.user_guess.guess }}%;"
-                                 title="Ты: {{ current_q.user_guess.guess }}%">
-                                <span>Ты {{ current_q.user_guess.guess }}%</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="small text-secondary text-end mt-4">
-                        Посчитано по выборке из {{ current_q.sample_size }} вердиктов
-                    </div>
-                </div>
-
-                <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">
-                    Как ответили игроки ({{ question_results|length }})
-                </h3>
-                <div class="d-flex flex-column gap-2 mb-4">
-                    {% for res in question_results %}
-                    <div class="dossier-row {% if res.is_me %}is-self{% endif %}">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="fw-bold">{{ res.username }}</span>
-                            {% if res.is_me %}
-                            <span class="room-tag">Ты</span>
-                            {% elif res.is_friend %}
-                            <span class="room-tag is-friend">Друг</span>
-                            {% endif %}
-                        </div>
-
-                        <div class="d-flex align-items-center gap-3">
-                    <span class="small text-secondary">
-                      {% if res.diff == 0 %}
-                        точное попадание
-                      {% else %}
-                        промах ±{{ res.diff }}%
-                      {% endif %}
-                    </span>
-                            <strong style="color: {% if res.is_me %}#f2c94c{% else %}#ecebe6{% endif %}; font-family: 'Unbounded', sans-serif;">
-                                {{ res.guess }}%
-                            </strong>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <a href="{% url 'stats:room' %}" class="case-start">Следующий вопрос →</a>
-                {% endif %}
+      <div class="col-lg-8">
+        {% if current_q %}
+          <div class="room-panel mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <span class="room-badge">{{ current_q.badge }}</span>
+              <span class="small text-secondary">
+                Отвечено вопросов: <strong class="text-light">{{ answered_count }} / {{ total_questions }}</strong>
+              </span>
             </div>
+            <h2 class="section-title mb-2">{{ current_q.prompt }}</h2>
+            <p class="text-secondary mb-4">{{ current_q.hint|truncatechars:180 }}</p>
+            {% if not current_q.user_guess %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ current_q.kind }}">
+                <input type="hidden" name="target_id" value="{{ current_q.target_id }}">
+                <div class="room-slider-box mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-secondary text-uppercase fw-bold">Твой прогноз</span>
+                    <span class="room-percent-display" id="guess-value">50%</span>
+                  </div>
+                  <input type="range"
+                         name="guess"
+                         id="guess-range"
+                         class="room-range"
+                         min="0"
+                         max="100"
+                         value="50">
+                  <div class="d-flex justify-content-between small text-secondary mt-1">
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+                <button type="submit" class="case-start">Зафиксировать ответ</button>
+              </form>
             {% else %}
-            <div class="room-panel">Пока нет доступных вопросов для статистики.</div>
-            {% endif %}
-        </div>
-
-        <div class="col-lg-4">
-            <div class="room-panel mb-4">
-                <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">
-                    Точность прогнозов (Ты и друзья)
-                </h3>
-                {% if leaderboard %}
-                <div class="d-flex flex-column gap-2">
-                    {% for row in leaderboard %}
-                    <div class="dossier-row py-2 px-3 {% if row.is_me %}is-self{% endif %}">
-                        <div>
-                            <div class="fw-bold">{{ forloop.counter }}. {{ row.username }}</div>
-                            <div class="small text-secondary">Ответов: {{ row.count }}</div>
-                        </div>
-                        <div class="text-end">
-                            <div class="fw-bold" style="color: #f2c94c;">±{{ row.avg_error }}%</div>
-                            <div class="small text-secondary">ср. ошибка</div>
-                        </div>
+              <div class="room-reveal-box mb-4">
+                <div class="row g-3 text-center mb-4">
+                  <div class="col-4">
+                    <div class="small text-secondary">Твой прогноз</div>
+                    <div class="room-stat-num">{{ current_q.user_guess.guess }}%</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="small" style="color: #f2c94c;">На самом деле</div>
+                    <div class="room-stat-num" style="color: #f2c94c;">{{ current_q.actual }}%</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="small text-secondary">Погрешность</div>
+                    <div class="room-stat-num">
+                      {% if current_q.user_guess.error == 0 %}
+                        В яблочко!
+                      {% else %}
+                        ±{{ current_q.user_guess.error }}%
+                      {% endif %}
                     </div>
-                    {% endfor %}
+                  </div>
                 </div>
-                {% else %}
-                <div class="small text-secondary">Ответь на первый вопрос, чтобы открыть таблицу точности.</div>
-                {% endif %}
-            </div>
-
-            <div class="room-panel">
-                <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">Все вопросы</h3>
-                <div class="d-flex flex-column gap-2 room-questions-scroll">
-                    {% for q in questions %}
-                    <a
-                            href="?q={{ q.key }}"
-                            class="dossier-row py-2 px-3 text-decoration-none {% if current_q and q.key == current_q.key %}is-self{% endif %}"
-                            style="color: #ecebe6;"
-                    >
-                        <span class="small text-truncate" style="max-width: 220px;">{{ q.short_title }}</span>
-                        {% if q.user_guess %}
-                        <span class="small fw-bold"
-                              style="color: #f2c94c;">{{ q.user_guess.guess }}% / {{ q.actual }}%</span>
+                <div class="room-scale-wrap mb-2">
+                  <div class="room-scale-bar">
+                    <div class="room-scale-fill" style="width: {{ current_q.actual }}%;"></div>
+                    <div class="room-marker is-actual"
+                         style="left: {{ current_q.actual }}%"
+                         title="Факт: {{ current_q.actual }}%">
+                      <span>Факт {{ current_q.actual }}%</span>
+                    </div>
+                    <div class="room-marker is-me"
+                         style="left: {{ current_q.user_guess.guess }}%"
+                         title="Ты: {{ current_q.user_guess.guess }}%">
+                      <span>Ты {{ current_q.user_guess.guess }}%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="small text-secondary text-end mt-4">
+                  Посчитано по выборке из {{ current_q.sample_size }} вердиктов
+                </div>
+              </div>
+              <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">
+                Как ответили игроки ({{ question_results|length }})
+              </h3>
+              <div class="d-flex flex-column gap-2 mb-4">
+                {% for res in question_results %}
+                  <div class="dossier-row {% if res.is_me %}is-self{% endif %}">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="fw-bold">{{ res.username }}</span>
+                      {% if res.is_me %}
+                        <span class="room-tag">Ты</span>
+                      {% elif res.is_friend %}
+                        <span class="room-tag is-friend">Друг</span>
+                      {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="small text-secondary">
+                        {% if res.diff == 0 %}
+                          точное попадание
                         {% else %}
-                        <span class="small text-secondary">?</span>
+                          промах ±{{ res.diff }}%
                         {% endif %}
-                    </a>
-                    {% endfor %}
+                      </span>
+                      <strong style="color: {% if res.is_me %}#f2c94c{% else %}#ecebe6{% endif %};
+                                     font-family: 'Unbounded', sans-serif">{{ res.guess }}%</strong>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <a href="{% url 'stats:room' %}" class="case-start">Следующий вопрос →</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="room-panel">Пока нет доступных вопросов для статистики.</div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <div class="room-panel mb-4">
+          <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">Точность прогнозов (Ты и друзья)</h3>
+          {% if leaderboard %}
+            <div class="d-flex flex-column gap-2">
+              {% for row in leaderboard %}
+                <div class="dossier-row py-2 px-3 {% if row.is_me %}is-self{% endif %}">
+                  <div>
+                    <div class="fw-bold">{{ forloop.counter }}. {{ row.username }}</div>
+                    <div class="small text-secondary">Ответов: {{ row.count }}</div>
+                  </div>
+                  <div class="text-end">
+                    <div class="fw-bold" style="color: #f2c94c;">±{{ row.avg_error }}%</div>
+                    <div class="small text-secondary">ср. ошибка</div>
+                  </div>
                 </div>
+              {% endfor %}
             </div>
+          {% else %}
+            <div class="small text-secondary">Ответь на первый вопрос, чтобы открыть таблицу точности.</div>
+          {% endif %}
         </div>
+        <div class="room-panel">
+          <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">Все вопросы</h3>
+          <div class="d-flex flex-column gap-2 room-questions-scroll">
+            {% for q in questions %}
+              <a href="?q={{ q.key }}"
+                 class="dossier-row py-2 px-3 text-decoration-none {% if current_q and q.key == current_q.key %}is-self{% endif %}"
+                 style="color: #ecebe6">
+                <span class="small text-truncate" style="max-width: 220px;">{{ q.short_title }}</span>
+                {% if q.user_guess %}
+                  <span class="small fw-bold" style="color: #f2c94c;">{{ q.user_guess.guess }}% / {{ q.actual }}%</span>
+                {% else %}
+                  <span class="small text-secondary">?</span>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
     </div>
-</div>
-
-<script>
+  </div>
+  <script>
     document.addEventListener('DOMContentLoaded', () => {
       const range = document.getElementById('guess-range');
       const display = document.getElementById('guess-value');
@@ -199,5 +180,5 @@
         });
       }
     });
-</script>
+  </script>
 {% endblock %}
