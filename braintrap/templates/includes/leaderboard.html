@@ -1,4 +1,7 @@
-<div class="profile-panel mt-4" id="leaderboard-widget">
+{% load static %}
+<div class="profile-panel mt-4" id="leaderboard-widget"
+     data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+     data-login-url="{% url 'users:login' %}">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <h2 class="section-title mb-1">Рейтинг детективов</h2>
@@ -6,19 +9,17 @@
         </div>
 
         <div class="d-flex gap-2" role="group" aria-label="Режим рейтинга">
-            <button type="button" class="category-pill active lb-scope-btn" data-scope="global"
-                    style="min-height: 42px;">
+            <button type="button" class="category-pill active lb-scope-btn" data-scope="global">
                 Общий
             </button>
-            <button type="button" class="category-pill lb-scope-btn" data-scope="friends" style="min-height: 42px;">
+            <button type="button" class="category-pill lb-scope-btn" data-scope="friends">
                 Друзья{% if user.is_authenticated %} ({{ friends_list|length }}){% endif %}
             </button>
         </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Категория рейтинга">
-        <button type="button" class="category-pill active lb-cat-btn" data-cat="accuracy"
-                style="min-height: 44px; max-width: none;">
+        <button type="button" class="category-pill active lb-cat-btn" data-cat="accuracy">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -27,16 +28,14 @@
             </svg>
             <span>Самый точный</span>
         </button>
-        <button type="button" class="category-pill lb-cat-btn" data-cat="solved"
-                style="min-height: 44px; max-width: none;">
+        <button type="button" class="category-pill lb-cat-btn" data-cat="solved">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
             </svg>
             <span>Больше всего дел</span>
         </button>
-        <button type="button" class="category-pill lb-cat-btn" data-cat="confidence"
-                style="min-height: 44px; max-width: none;">
+        <button type="button" class="category-pill lb-cat-btn" data-cat="confidence">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -50,105 +49,4 @@
 
 {{ leaderboards|json_script:"leaderboards-data" }}
 
-<script>
-    (function () {
-        const dataEl = document.getElementById('leaderboards-data');
-        if (!dataEl) return;
-
-        const leaderboards = JSON.parse(dataEl.textContent);
-        const isAuthenticated = {{ user.is_authenticated|yesno:"true,false" }};
-        let currentScope = 'global';
-        let currentCat = 'accuracy';
-
-        const bodyEl = document.getElementById('leaderboard-body');
-        const scopeBtns = document.querySelectorAll('.lb-scope-btn');
-        const catBtns = document.querySelectorAll('.lb-cat-btn');
-
-        function percent(value) {
-            return value.toLocaleString('ru-RU', {maximumFractionDigits: 2});
-        }
-
-        function formatMetric(row, cat) {
-            if (cat === 'accuracy') {
-                return `${percent(row.accuracy)}% <small class="text-secondary">(${row.solved_count}/${row.total_verdicts})</small>`;
-            }
-            if (cat === 'solved') {
-                return `${row.solved_count} дел`;
-            }
-            if (cat === 'confidence') {
-                return `${percent(row.confidence)}%`;
-            }
-            return '';
-        }
-
-        function renderPlaceBadge(place) {
-            const baseStyle = 'display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;font-family:Unbounded,sans-serif;font-size:0.85rem;font-weight:800;flex-shrink:0;';
-            if (place === 1) {
-                return `<span style="${baseStyle}background:#f2c94c;color:#2b2418;">1</span>`;
-            }
-            if (place === 2) {
-                return `<span style="${baseStyle}background:#c3c6cc;color:#2b2418;">2</span>`;
-            }
-            if (place === 3) {
-                return `<span style="${baseStyle}background:#c98a5b;color:#2b2418;">3</span>`;
-            }
-            return `<span style="${baseStyle}background:rgba(255,255,255,0.08);color:#c3c6cc;border:1px solid rgba(255,255,255,0.18);">${place}</span>`;
-        }
-
-        function render() {
-            if (currentScope === 'friends' && !isAuthenticated) {
-                bodyEl.innerHTML = `
-                    <div class="profile-trap-row text-center py-4">
-                        <p class="mb-2">Войдите в аккаунт, чтобы приглашать друзей и следить за их прогрессом.</p>
-                        <a href="{% url 'users:login' %}" class="case-start d-inline-block">Войти →</a>
-                    </div>`;
-                return;
-            }
-
-            const list = (leaderboards[currentScope] && leaderboards[currentScope][currentCat]) || [];
-
-            if (!list.length) {
-                const emptyMsg = currentScope === 'friends'
-                    ? 'В списке друзей пока нет решённых дел. Отправьте инвайт-ссылку другу из профиля!'
-                    : 'Пока никто не решил ни одного дела. Стань первым!';
-                bodyEl.innerHTML = `<div class="profile-trap-row text-center py-3 text-secondary">${emptyMsg}</div>`;
-                return;
-            }
-
-            bodyEl.innerHTML = list.map((row) => {
-                const placeBadge = renderPlaceBadge(row.place);
-                const highlightStyle = row.is_me
-                    ? 'border-color: #f2c94c; background-color: rgba(242, 201, 76, 0.12);'
-                    : '';
-                const meBadge = row.is_me ? ' <span class="badge ms-1" style="background:#f2c94c;color:#2b2418;">Вы</span>' : '';
-
-                return `
-                    <div class="profile-trap-row d-flex justify-content-between align-items-center mb-2" style="${highlightStyle}">
-                        <div class="d-flex align-items-center gap-3" style="min-width: 0;">
-                            ${placeBadge}
-                            <span class="fw-semibold" style="overflow-wrap: anywhere;">${row.username}${meBadge}</span>
-                        </div>
-                        <div class="fw-bold flex-shrink-0 ms-2">${formatMetric(row, currentCat)}</div>
-                    </div>`;
-            }).join('');
-        }
-
-        scopeBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                currentScope = btn.dataset.scope;
-                scopeBtns.forEach((b) => b.classList.toggle('active', b === btn));
-                render();
-            });
-        });
-
-        catBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                currentCat = btn.dataset.cat;
-                catBtns.forEach((b) => b.classList.toggle('active', b === btn));
-                render();
-            });
-        });
-
-        render();
-    })();
-</script>
+<script src="{% static 'js/leaderboard.js' %}" defer></script>

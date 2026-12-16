@@ -8,14 +8,14 @@ from users import views
 app_name = 'users'
 
 urlpatterns = [
-    path('signup/', views.signup, name='signup'),
-    path('logout/', LogoutView.as_view(), name='logout'),
+    path('invite/<str:code>/', views.accept_invite, name='accept_invite'),
     path(
         'login/',
         LoginView.as_view(template_name='users/login.html'),
         name='login',
     ),
-    path('invite/<str:code>/', views.accept_invite, name='accept_invite'),
+    path('logout/', LogoutView.as_view(), name='logout'),
+    path('signup/', views.signup, name='signup'),
 ]
 
 
