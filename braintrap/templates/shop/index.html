@@ -1,85 +1,82 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
 {% block title %}Магазин{% endblock %}
-
 {% block content %}
-<div class="container py-5">
+  <div class="container py-5">
     <div class="shop-head">
-        <div>
-            <h1 class="page-title">Магазин</h1>
-            <p class="page-subtitle">Трать XP, заработанный в расследованиях, на оформление своего детектива.</p>
-        </div>
-        <div class="xp-badge">
-            <i data-lucide="star"></i>
-            {{ balance }} XP
-        </div>
+      <div>
+        <h1 class="page-title">Магазин</h1>
+        <p class="page-subtitle">Трать XP, заработанный в расследованиях, на оформление своего детектива.</p>
+      </div>
+      <div class="xp-badge">
+        <i data-lucide="star"></i>
+        {{ balance }} XP
+      </div>
     </div>
-
     <div class="shop-layout">
-        <aside class="shop-preview">
-            {% include 'includes/avatar.html' with look=look size='lg' %}
-            <h2 class="shop-preview-name">{{ user.username }}</h2>
-            <p class="sidebar-profile-rank">
-                <i data-lucide="star"></i>
-                {{ user_rank }}
-            </p>
-            {% if look.title %}
-            <p class="avatar-title">«{{ look.title }}»</p>
-            {% endif %}
-
-            <div class="shop-hint">
-                <h3>Как заработать XP</h3>
-                <p><strong>Дела:</strong> до 10 XP за дело — чем точнее уверенность, тем больше.</p>
-                <p><strong>Комната допроса:</strong> 10 XP за шаг с первой попытки, 5 — со второй.</p>
-                <p><strong>Комната иллюзий:</strong> 10 XP за верный ответ.</p>
-            </div>
-        </aside>
-
-        <div>
-            {% for section in sections %}
-            <section class="shop-section">
-                <h2 class="section-title">{{ section.title }}</h2>
-                <p class="feature-text">{{ section.text }}</p>
-
-                <div class="shop-grid">
-                    {% for card in section.cards %}
-                    <div class="shop-card {% if card.equipped %}shop-card-equipped{% endif %}">
-                        {% if section.kind == 'title' %}
-                        <div class="shop-title-preview">«{{ card.item.name }}»</div>
-                        {% else %}
-                        <div class="shop-card-preview">
-                            {% include 'includes/avatar.html' with look=card.preview size='sm' %}
-                        </div>
-                        <h3 class="shop-card-name">{{ card.item.name }}</h3>
-                        {% endif %}
-                        <p class="shop-card-text">{{ card.item.description }}</p>
-
-                        <form method="post" class="shop-card-action">
-                            {% csrf_token %}
-                            <input type="hidden" name="item" value="{{ card.item.id }}">
-                            {% if card.equipped and card.item.price == 0 %}
-                            <span class="shop-state">Надето</span>
-                            {% elif card.equipped %}
-                            <button type="submit" name="action" value="unequip" class="shop-button">Снять</button>
-                            {% elif card.owned %}
-                            <button type="submit" name="action" value="equip" class="shop-button shop-button-main">Надеть</button>
-                            {% elif card.item.price <= balance %}
-                            <button type="submit" name="action" value="buy" class="shop-button shop-button-main">
-                                Купить · {{ card.item.price }} XP
-                            </button>
-                            {% else %}
-                            <span class="shop-state shop-state-locked">
-                                <i data-lucide="lock"></i>
-                                {{ card.item.price }} XP
-                            </span>
-                            {% endif %}
-                        </form>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endfor %}
+      <aside class="shop-preview">
+        {% include "includes/avatar.html" with look=look size="lg" %}
+        <h2 class="shop-preview-name">{{ user.username }}</h2>
+        <p class="sidebar-profile-rank">
+          <i data-lucide="star"></i>
+          {{ user_rank }}
+        </p>
+        {% if look.title %}
+          <p class="avatar-title">«{{ look.title }}»</p>
+        {% endif %}
+        <div class="shop-hint">
+          <h3>Как заработать XP</h3>
+          <p><strong>Дела:</strong> до 10 XP за дело — чем точнее уверенность, тем больше.</p>
+          <p><strong>Комната допроса:</strong> 10 XP за шаг с первой попытки, 5 — со второй.</p>
+          <p><strong>Комната иллюзий:</strong> 10 XP за верный ответ.</p>
         </div>
+      </aside>
+      <div>
+        {% for section in sections %}
+          <section class="shop-section">
+            <h2 class="section-title">{{ section.title }}</h2>
+            <p class="feature-text">{{ section.text }}</p>
+            <div class="shop-grid">
+              {% for card in section.cards %}
+                <div class="shop-card {% if card.equipped %}shop-card-equipped{% endif %}">
+                  {% if section.kind == "title" %}
+                    <div class="shop-title-preview">«{{ card.item.name }}»</div>
+                  {% else %}
+                    <div class="shop-card-preview">
+                      {% include "includes/avatar.html" with look=card.preview size="sm" %}
+                    </div>
+                    <h3 class="shop-card-name">{{ card.item.name }}</h3>
+                  {% endif %}
+                  <p class="shop-card-text">{{ card.item.description }}</p>
+                  <form method="post" class="shop-card-action">
+                    {% csrf_token %}
+                    <input type="hidden" name="item" value="{{ card.item.id }}">
+                    {% if card.equipped and card.item.price == 0 %}
+                      <span class="shop-state">Надето</span>
+                    {% elif card.equipped %}
+                      <button type="submit" name="action" value="unequip" class="shop-button">Снять</button>
+                    {% elif card.owned %}
+                      <button type="submit"
+                              name="action"
+                              value="equip"
+                              class="shop-button shop-button-main">Надеть</button>
+                    {% elif card.item.price <= balance %}
+                      <button type="submit"
+                              name="action"
+                              value="buy"
+                              class="shop-button shop-button-main">Купить · {{ card.item.price }} XP</button>
+                    {% else %}
+                      <span class="shop-state shop-state-locked">
+                        <i data-lucide="lock"></i>
+                        {{ card.item.price }} XP
+                      </span>
+                    {% endif %}
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+        {% endfor %}
+      </div>
     </div>
-</div>
+  </div>
 {% endblock %}

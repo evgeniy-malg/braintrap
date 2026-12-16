@@ -1,2 +1,3 @@
 -r test.txt
 black==26.5.1
+djlint==1.54.8

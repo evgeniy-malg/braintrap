@@ -1,135 +1,135 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load static tz_detect %}
-
 {% block title %}BrainTrap — тренажёр критического мышления{% endblock %}
-
 {% block content %}
-<div class="container py-5">
+  <div class="container py-5">
     <section class="hero">
-        <div class="hero-text">
-            <h1 class="hero-title">
-                Думаешь, тебя не&nbsp;обмануть?
-                <span class="hero-accent">Проверим</span>
-            </h1>
-            <p class="hero-subtitle">
-                Не верь первому впечатлению.<br>
-                Проверь, что скрывается за ним.
-            </p>
-        </div>
-
-        <div class="hero-image">
-            <img src="{% static 'images/hero-brain.jpg' %}" alt="Мозг под стеклянным колпаком">
-        </div>
+      <div class="hero-text">
+        <h1 class="hero-title">
+          Думаешь, тебя не&nbsp;обмануть?
+          <span class="hero-accent">Проверим</span>
+        </h1>
+        <p class="hero-subtitle">
+          Не верь первому впечатлению.
+          <br>
+          Проверь, что скрывается за ним.
+        </p>
+      </div>
+      <div class="hero-image">
+        <img src="{% static 'images/hero-brain.jpg' %}"
+             alt="Мозг под стеклянным колпаком">
+      </div>
     </section>
-
     <section class="features">
-        <a href="{% url 'traps:list' %}" class="feature-card">
-            <i data-lucide="shield-alert" class="feature-icon"></i>
-            <h2 class="feature-title">Ловушки</h2>
-            <p class="feature-text">Виды ошибок мышления</p>
-            <span class="feature-link">Изучить →</span>
-        </a>
-
-        <a href="{% url 'cases:list' %}" class="feature-card">
-            <i data-lucide="folder-open" class="feature-icon"></i>
-            <h2 class="feature-title">Дела</h2>
-            <p class="feature-text">Расследования с реальными сюжетами</p>
-            <span class="feature-link">Начать →</span>
-        </a>
-
-        <a href="{% url 'lab' %}" class="feature-card">
-            <i data-lucide="key-round" class="feature-icon"></i>
-            <h2 class="feature-title">Секретный этаж</h2>
-            <p class="feature-text">Иллюзии, допросы и интуиция</p>
-            <span class="feature-link">Войти →</span>
-        </a>
-
-        {% if user.is_authenticated %}
+      <a href="{% url 'traps:list' %}" class="feature-card">
+        <i data-lucide="shield-alert" class="feature-icon"></i>
+        <h2 class="feature-title">Ловушки</h2>
+        <p class="feature-text">Виды ошибок мышления</p>
+        <span class="feature-link">Изучить →</span>
+      </a>
+      <a href="{% url 'cases:list' %}" class="feature-card">
+        <i data-lucide="folder-open" class="feature-icon"></i>
+        <h2 class="feature-title">Дела</h2>
+        <p class="feature-text">Расследования с реальными сюжетами</p>
+        <span class="feature-link">Начать →</span>
+      </a>
+      <a href="{% url 'lab' %}" class="feature-card">
+        <i data-lucide="key-round" class="feature-icon"></i>
+        <h2 class="feature-title">Секретный этаж</h2>
+        <p class="feature-text">Иллюзии, допросы и интуиция</p>
+        <span class="feature-link">Войти →</span>
+      </a>
+      {% if user.is_authenticated %}
         <a href="{% url 'stats:profile' %}" class="feature-card">
-            <i data-lucide="trophy" class="feature-icon"></i>
-            <h2 class="feature-title">Мой профиль</h2>
-            <p class="feature-text">Твоя карта мышления и достижения</p>
-            <span class="feature-link">Открыть →</span>
+          <i data-lucide="trophy" class="feature-icon"></i>
+          <h2 class="feature-title">Мой профиль</h2>
+          <p class="feature-text">Твоя карта мышления и достижения</p>
+          <span class="feature-link">Открыть →</span>
         </a>
-        {% else %}
+      {% else %}
         <a href="{% url 'users:signup' %}" class="feature-card">
-            <i data-lucide="trophy" class="feature-icon"></i>
-            <h2 class="feature-title">Мой профиль</h2>
-            <p class="feature-text">Звание, статистика и паутина ловушек</p>
-            <span class="feature-link">Завести дело →</span>
+          <i data-lucide="trophy" class="feature-icon"></i>
+          <h2 class="feature-title">Мой профиль</h2>
+          <p class="feature-text">Звание, статистика и паутина ловушек</p>
+          <span class="feature-link">Завести дело →</span>
         </a>
-        {% endif %}
+      {% endif %}
     </section>
-
     <section class="home-bottom">
-        {% if case_of_day %}
+      {% if case_of_day %}
         <div>
-            <h2 class="section-title">
-                <i data-lucide="sparkles"></i>
-                Дело дня
-            </h2>
-            <div class="case-card">
-                <div class="case-header">
-                    <div class="case-number">Дело №{{ case_of_day.id|stringformat:"03d" }}</div>
-                    <i data-lucide="search" class="case-icon"></i>
-                </div>
-                <a href="{% url 'cases:detail' case_of_day.pk %}" class="card-cover" tabindex="-1" aria-hidden="true"></a>
-                <h3 class="case-title">{{ case_of_day.title }}</h3>
-                <p class="case-statement">{{ case_of_day.statement|truncatewords:25 }}</p>
-                <div class="case-footer">
-                    {% if case_of_day.category %}
-                    <span class="case-category">
-                                <i data-lucide="{{ case_of_day.category.icon }}" class="case-category-icon"></i>
-                                {{ case_of_day.category.name }}
-                            </span>
-                    {% endif %}
-
-                    {% if day_verdict.option.is_correct %}
-                    <a href="{% url 'cases:detail' case_of_day.pk %}" class="case-stamp-link">
-                        <img src="{% static 'images/stamp-verified.png' %}" alt="Раскрыто верно" class="case-stamp">
-                    </a>
-                    {% elif day_verdict %}
-                    <a href="{% url 'cases:detail' case_of_day.pk %}" class="case-stamp-link">
-                        <img src="{% static 'images/stamp-false.png' %}" alt="Раскрыто неверно" class="case-stamp">
-                    </a>
-                    {% else %}
-                    <a href="{% url 'cases:detail' case_of_day.pk %}" class="case-start">Раскрыть →</a>
-                    {% endif %}
-                </div>
+          <h2 class="section-title">
+            <i data-lucide="sparkles"></i>
+            Дело дня
+          </h2>
+          <div class="case-card">
+            <div class="case-header">
+              <div class="case-number">Дело №{{ case_of_day.id|stringformat:"03d" }}</div>
+              <i data-lucide="search" class="case-icon"></i>
             </div>
+            <a href="{% url 'cases:detail' case_of_day.pk %}"
+               class="card-cover"
+               tabindex="-1"
+               aria-hidden="true"></a>
+            <h3 class="case-title">{{ case_of_day.title }}</h3>
+            <p class="case-statement">{{ case_of_day.statement|truncatewords:25 }}</p>
+            <div class="case-footer">
+              {% if case_of_day.category %}
+                <span class="case-category">
+                  <i data-lucide="{{ case_of_day.category.icon }}"
+                     class="case-category-icon"></i>
+                  {{ case_of_day.category.name }}
+                </span>
+              {% endif %}
+              {% if day_verdict.option.is_correct %}
+                <a href="{% url 'cases:detail' case_of_day.pk %}"
+                   class="case-stamp-link">
+                  <img src="{% static 'images/stamp-verified.png' %}"
+                       alt="Раскрыто верно"
+                       class="case-stamp">
+                </a>
+              {% elif day_verdict %}
+                <a href="{% url 'cases:detail' case_of_day.pk %}"
+                   class="case-stamp-link">
+                  <img src="{% static 'images/stamp-false.png' %}"
+                       alt="Раскрыто неверно"
+                       class="case-stamp">
+                </a>
+              {% else %}
+                <a href="{% url 'cases:detail' case_of_day.pk %}" class="case-start">Раскрыть →</a>
+              {% endif %}
+            </div>
+          </div>
         </div>
-        {% endif %}
-
-        <div>
-            <h2 class="section-title">
-                <i data-lucide="footprints"></i>
-                Как играть
-            </h2>
-            <ol class="steps">
-                <li class="step">
-                    <span class="step-number">1</span>
-                    <div><strong>Читай дело.</strong> В каждом есть история и вывод, который из неё сделали.</div>
-                </li>
-                <li class="step">
-                    <span class="step-number">2</span>
-                    <div><strong>Распредели уверенность.</strong> Раздай 100% между четырьмя версиями: одна верная, три — ловушки. Засчитаем ту, где процентов больше всего.</div>
-                </li>
-                <li class="step">
-                    <span class="step-number">3</span>
-                    <div><strong>Смотри разбор.</strong> Узнай, на что попался и как это распознать.</div>
-                </li>
-                <li class="step">
-                    <span class="step-number">4</span>
-                    <div><strong>Расти в звании.</strong> От стажёра до Шерлока — всё в профиле.</div>
-                </li>
-            </ol>
-        </div>
+      {% endif %}
+      <div>
+        <h2 class="section-title">
+          <i data-lucide="footprints"></i>
+          Как играть
+        </h2>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-number">1</span>
+            <div><strong>Читай дело.</strong> В каждом есть история и вывод, который из неё сделали.</div>
+          </li>
+          <li class="step">
+            <span class="step-number">2</span>
+            <div><strong>Распредели уверенность.</strong> Раздай 100% между четырьмя версиями: одна верная, три — ловушки. Засчитаем ту, где процентов больше всего.</div>
+          </li>
+          <li class="step">
+            <span class="step-number">3</span>
+            <div><strong>Смотри разбор.</strong> Узнай, на что попался и как это распознать.</div>
+          </li>
+          <li class="step">
+            <span class="step-number">4</span>
+            <div><strong>Расти в звании.</strong> От стажёра до Шерлока — всё в профиле.</div>
+          </li>
+        </ol>
+      </div>
     </section>
-
     <section class="mt-5">
-        {% include 'includes/leaderboard.html' %}
+      {% include "includes/leaderboard.html" %}
     </section>
-</div>
-{% tz_detect %}
+  </div>
+  {% tz_detect %}
 {% endblock %}
-
