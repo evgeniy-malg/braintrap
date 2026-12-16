@@ -21,6 +21,7 @@ __all__ = (
     'CaseOfDayTimezoneTests',
     'ConfidenceTests',
     'PublishedTests',
+    'UnsolvedFilterTests',
     'VerdictOptionValidationTests',
 )
 
@@ -400,3 +401,41 @@ class VerdictOptionValidationTests(TestCase):
 
         formset = formset_cls(data, instance=verdict, prefix='confidences')
         self.assertFalse(formset.is_valid())
+
+
+class UnsolvedFilterTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(
+            username='watson',
+            password='pass12345',
+        )
+        cls.category = Category.objects.create(name='Город')
+        cls.solved = Case.objects.create(
+            title='Раскрытое',
+            statement='Т',
+            category=cls.category,
+        )
+        cls.open = Case.objects.create(
+            title='Нераскрытое',
+            statement='Т',
+            category=cls.category,
+        )
+        cls.other = Case.objects.create(title='Другое', statement='Т')
+        option = Option.objects.create(
+            case=cls.solved,
+            letter='A',
+            text='да',
+            is_correct=True,
+        )
+        Verdict.objects.create(user=cls.user, case=cls.solved, option=option)
+
+    def test_answered_case_marked(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('cases:list'))
+        self.assertEqual(response.content.decode().count('data-solved'), 1)
+        self.assertContains(response, 'data-unsolved-toggle')
+
+    def test_guest_has_no_toggle(self):
+        response = self.client.get(reverse('cases:list'))
+        self.assertNotContains(response, 'data-unsolved-toggle')

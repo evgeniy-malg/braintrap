@@ -4,10 +4,16 @@ body {
     min-height: 100vh;
     color: #ecebe6;
     background-color: #2f3236;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     background-image: url('../images/chalkboard.jpg');
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
 }
 
 .page-title {
@@ -32,6 +38,14 @@ body {
     flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 3rem;
+}
+
+button.category-pill {
+    cursor: pointer;
+}
+
+.hide-solved [data-solved] {
+    display: none;
 }
 
 .category-pill {

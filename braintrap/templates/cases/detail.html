@@ -143,7 +143,7 @@
                 showValues();
             </script>
         {% else %}
-            <p class="section-hint"><a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
+            <p class="section-hint"><a href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
         {% endif %}
     </div>
 </div>

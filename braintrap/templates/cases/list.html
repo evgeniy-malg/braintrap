@@ -29,11 +29,18 @@
             <span class="category-name">{{ category.name }}</span>
         </a>
         {% endfor %}
+        {% if user.is_authenticated %}
+        <button type="button" class="category-pill" data-unsolved-toggle>
+            <i data-lucide="eye-off" class="category-icon"></i>
+            <span class="category-name">Только нераскрытые</span>
+        </button>
+        {% endif %}
     </div>
 
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" data-unsolved-list>
         {% for case in cases %}
-        <div class="col">
+        <div class="col" {% if case.id in correct or case.id in wrong %}data-solved{% endif %}>
             <div class="case-card" style="animation-delay: {% widthratio forloop.counter0 1 80 %}ms">
                 <div class="case-header">
                     <div class="case-number">Дело №{{ case.id|stringformat:"03d" }}</div>
@@ -69,6 +76,8 @@
         <p class="page-subtitle">В этой категории пока нет дел.</p>
         {% endfor %}
     </div>
+    <p class="page-subtitle all-solved" hidden>Все дела здесь уже раскрыты.</p>
 </div>
 
+<script src="{% static 'js/unsolved-filter.js' %}" defer></script>
 {% endblock %}

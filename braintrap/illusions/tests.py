@@ -1,9 +1,11 @@
 import io
 import shutil
 import tempfile
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError
 from django.test import override_settings, TestCase
 from django.urls import reverse
 from PIL import Image
@@ -91,3 +93,13 @@ class IllusionTests(TestCase):
         self.client.force_login(self.user)
         self.client.post(self.url, {'option': self.right.pk})
         self.assertEqual(get_earned_xp(self.user), 10)
+
+    def test_parallel_answer_does_not_fail(self):
+        self.client.force_login(self.user)
+        with mock.patch(
+            'illusions.views.IllusionAnswer.save',
+            side_effect=IntegrityError,
+        ):
+            response = self.client.post(self.url, {'option': self.right.pk})
+
+        self.assertRedirects(response, self.url)
