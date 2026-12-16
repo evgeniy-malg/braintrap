@@ -134,7 +134,7 @@
             {% endif %}
         {% else %}
             <p class="section-hint">
-                <a href="{% url 'users:login' %}">Войди в аккаунт</a>, чтобы начать расследование.
+                <a href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">Войди в аккаунт</a>, чтобы начать расследование.
             </p>
         {% endif %}
     </div>

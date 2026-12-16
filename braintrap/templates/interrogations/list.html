@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Комната допроса{% endblock %}
 
@@ -15,9 +16,19 @@
         {% include 'includes/ad.html' %}
     </div>
 
-    <div class="row row-cols-1 row-cols-md-2 g-4">
+    {% if user.is_authenticated %}
+    <div class="categories">
+        <button type="button" class="category-pill" data-unsolved-toggle>
+            <i data-lucide="eye-off" class="category-icon"></i>
+            <span class="category-name">Только незавершённые</span>
+        </button>
+    </div>
+    {% endif %}
+
+
+    <div class="row row-cols-1 row-cols-md-2 g-4" data-unsolved-list>
         {% for interrogation in interrogations %}
-        <div class="col">
+        <div class="col" {% if interrogation.steps_count and interrogation.done == interrogation.steps_count %}data-solved{% endif %}>
             <div class="case-card" style="animation-delay: {% widthratio forloop.counter0 1 80 %}ms">
                 <div class="case-header">
                     <div class="case-number">Допрос №{{ interrogation.id|stringformat:"03d" }}</div>
@@ -50,5 +61,8 @@
         <p class="page-subtitle">Допросов пока нет.</p>
         {% endfor %}
     </div>
+    <p class="page-subtitle all-solved" hidden>Все допросы уже завершены.</p>
 </div>
+
+<script src="{% static 'js/unsolved-filter.js' %}" defer></script>
 {% endblock %}

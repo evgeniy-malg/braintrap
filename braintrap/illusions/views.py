@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 
 from illusions.forms import AnswerForm
@@ -52,7 +53,11 @@ def illusion_detail(request, pk):
         answer = form.save(commit=False)
         answer.user = request.user
         answer.illusion = illusion
-        answer.save()
+        try:
+            answer.save()
+        except IntegrityError:
+            pass
+
         return redirect('illusions:detail', pk=illusion.pk)
 
     context['answer'] = answer
