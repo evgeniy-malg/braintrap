@@ -105,14 +105,14 @@ def spy_room_view(request):
             temp_ctx = get_spy_room_context(request.user, selected_key=key)
             q_obj = temp_ctx['current_q']
 
-            if q_obj and q_obj['key'] == key:
+            if q_obj and q_obj.key == key:
                 StatGuess.objects.get_or_create(
                     user=request.user,
                     kind=kind,
                     target_id=int(target_id),
                     defaults={
                         'guess': guess_val,
-                        'actual': q_obj['actual'],
+                        'actual': q_obj.actual,
                     },
                 )
 

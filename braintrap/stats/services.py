@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Q
 
 from stats.models import StatGuess, StatQuestion
+from stats.schemas import Guess, Question
 from users.models import Friendship
 
 User = get_user_model()
@@ -110,49 +111,48 @@ def get_leaderboards_context(user, limit=10):
     }
 
 
-def _build_questions_pool():
-    questions = []
-
-    for item in StatQuestion.objects.filter(is_published=True):
-        questions.append(
-            {
-                'key': f'{StatGuess.Kind.LIFE}:{item.id}',
-                'kind': StatGuess.Kind.LIFE,
-                'target_id': item.id,
-                'badge': 'Статистика из жизни',
-                'short_title': item.title or item.prompt,
-                'prompt': item.prompt,
-                'hint': item.hint,
-                'actual': item.actual_percent,
-                'sample_size': item.source or 'Данные опросов и исследований',
-            },
-        )
-
-    return questions
-
-
 def get_spy_room_context(current_user, selected_key=None):
-    questions = _build_questions_pool()
+    guesses = {
+        row.target_id: Guess.model_validate(row)
+        for row in StatGuess.objects.filter(
+            user=current_user,
+            kind=StatGuess.Kind.LIFE,
+        )
+    }
 
-    my_guesses_qs = StatGuess.objects.filter(user=current_user)
-    my_guesses_map = {f'{g.kind}:{g.target_id}': g for g in my_guesses_qs}
+    questions = []
+    for item in StatQuestion.objects.filter(is_published=True):
+        question = Question.model_validate(item)
+        question.user_guess = guesses.get(question.target_id)
+        questions.append(question)
 
-    for q in questions:
-        q['user_guess'] = my_guesses_map.get(q['key'])
+    published_keys = {q.key for q in questions}
+
+    answered_count = sum(1 for q in questions if q.user_guess is not None)
+    total_questions = len(questions)
+    next_q = next(
+        (q for q in questions if q.user_guess is None),
+        None,
+    )
+    all_answered = bool(questions) and next_q is None
+
+    my_errors = [
+        q.user_guess.error for q in questions if q.user_guess is not None
+    ]
+    my_avg_error = (
+        round(sum(my_errors) / len(my_errors), 2) if my_errors else None
+    )
 
     current_q = None
 
     if selected_key:
         current_q = next(
-            (q for q in questions if q['key'] == selected_key),
+            (q for q in questions if q.key == selected_key),
             None,
         )
 
     if current_q is None:
-        current_q = next(
-            (q for q in questions if q['user_guess'] is None),
-            questions[0] if questions else None,
-        )
+        current_q = next_q or (questions[0] if questions else None)
 
     friend_ids = set(
         Friendship.objects.filter(user=current_user).values_list(
@@ -163,20 +163,19 @@ def get_spy_room_context(current_user, selected_key=None):
 
     question_results = []
 
-    if current_q and current_q['user_guess']:
+    if current_q and current_q.user_guess:
         all_q_guesses = StatGuess.objects.filter(
-            kind=current_q['kind'],
-            target_id=current_q['target_id'],
+            kind=current_q.kind,
+            target_id=current_q.target_id,
         ).select_related('user')
-        actual = current_q['actual']
 
         for g in all_q_guesses:
-            diff = abs(g.guess - actual)
+            guess = Guess.model_validate(g)
             question_results.append(
                 {
                     'username': g.user.username,
-                    'guess': g.guess,
-                    'diff': diff,
+                    'guess': guess.guess,
+                    'diff': guess.error,
                     'is_me': g.user_id == current_user.id,
                     'is_friend': g.user_id in friend_ids,
                 },
@@ -189,6 +188,10 @@ def get_spy_room_context(current_user, selected_key=None):
     by_user = {}
 
     for g in all_guesses:
+
+        if f'{g.kind}:{g.target_id}' not in published_keys:
+            continue
+
         if g.user_id == current_user.id or g.user_id in friend_ids:
             entry = by_user.setdefault(
                 g.user_id,
@@ -198,31 +201,35 @@ def get_spy_room_context(current_user, selected_key=None):
                     'errors': [],
                 },
             )
-            entry['errors'].append(abs(g.guess - g.actual))
+            entry['errors'].append(Guess.model_validate(g).error)
 
     for entry in by_user.values():
-        avg_err = round(sum(entry['errors']) / len(entry['errors']), 1)
+        exact_avg = sum(entry['errors']) / len(entry['errors'])
         leaderboard.append(
             {
                 'username': entry['username'],
                 'is_me': entry['is_me'],
                 'count': len(entry['errors']),
-                'avg_error': avg_err,
+                'avg_error': round(exact_avg, 2),
+                '_exact_error': exact_avg,
             },
         )
 
-    leaderboard.sort(key=lambda x: (x['avg_error'], -x['count']))
+    leaderboard.sort(key=lambda x: (x['_exact_error'], -x['count']))
 
-    answered_count = len(my_guesses_map)
-    total_questions = len(questions)
+    for row in leaderboard:
+        row.pop('_exact_error', None)
 
     return {
         'questions': questions,
         'current_q': current_q,
+        'next_q': next_q,
+        'all_answered': all_answered,
         'question_results': question_results,
         'leaderboard': leaderboard,
         'answered_count': answered_count,
         'total_questions': total_questions,
+        'my_avg_error': my_avg_error,
     }
 
 
