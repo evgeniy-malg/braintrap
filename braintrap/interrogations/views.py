@@ -1,7 +1,8 @@
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
-from interrogations.models import Interrogation, StepAnswer
+from interrogations.models import Interrogation, StepAnswer, StepAttempt
 
 __all__ = ('interrogation_detail', 'interrogation_list')
 
@@ -20,8 +21,10 @@ def interrogation_list(request):
 
     progress = {}
     if request.user.is_authenticated:
-        answers = StepAnswer.objects.filter(user=request.user).select_related(
-            'step',
+        answers = (
+            StepAnswer.objects.filter(user=request.user)
+            .select_related('step')
+            .prefetch_related('tries__option')
         )
         for answer in answers:
             item = progress.setdefault(
@@ -44,6 +47,34 @@ def interrogation_list(request):
     return render(request, 'interrogations/list.html', context)
 
 
+def get_next_interrogation(user, interrogation):
+    answers = StepAnswer.objects.filter(user=user).prefetch_related(
+        'tries__option',
+    )
+    finished = {}
+    for answer in answers.select_related('step'):
+        if answer.is_finished:
+            key = answer.step.interrogation_id
+            finished[key] = finished.get(key, 0) + 1
+
+    candidates = (
+        Interrogation.objects.filter(is_published=True)
+        .exclude(pk=interrogation.pk)
+        .annotate(steps_count=Count('steps'))
+        .order_by('id')
+    )
+    unfinished = [
+        item
+        for item in candidates
+        if finished.get(item.id, 0) < item.steps_count
+    ]
+    later = [item for item in unfinished if item.id > interrogation.id]
+    if later:
+        return later[0]
+
+    return unfinished[0] if unfinished else None
+
+
 def interrogation_detail(request, pk):
     interrogation = get_object_or_404(
         Interrogation.objects.prefetch_related(
@@ -61,7 +92,7 @@ def interrogation_detail(request, pk):
         user_answers = StepAnswer.objects.filter(
             user=request.user,
             step__in=steps,
-        )
+        ).prefetch_related('tries__option')
         answers = {answer.step_id: answer for answer in user_answers}
 
     rows = []
@@ -78,8 +109,6 @@ def interrogation_detail(request, pk):
 
         rows.append({'step': step, 'answer': answer, 'state': state})
 
-    session_key = f'wrong_option_{current.id}' if current else ''
-
     if request.method == 'POST':
         option_id = request.POST.get('option', '')
         if request.user.is_authenticated and current and option_id.isdigit():
@@ -89,20 +118,27 @@ def interrogation_detail(request, pk):
                     user=request.user,
                     step=current,
                 )
-                answer.attempts += 1
-                answer.is_solved = option.is_correct
-                answer.save()
-                if not option.is_correct:
-                    request.session[session_key] = option.id
+                StepAttempt.objects.get_or_create(answer=answer, option=option)
 
-        return redirect('interrogations:detail', pk=pk)
+        url = reverse('interrogations:detail', args=[pk])
+        anchor = f'#step-{current.number}' if current else ''
+        return redirect(f'{url}{anchor}')
+
+    current_answer = answers.get(current.id) if current else None
+    is_finished = bool(steps) and current is None
 
     context = {
         'interrogation': interrogation,
         'rows': rows,
-        'wrong_option_id': request.session.get(session_key),
+        'crossed': current_answer.wrong_option_ids if current_answer else (),
         'total_points': sum(answer.points for answer in answers.values()),
         'max_points': len(steps) * StepAnswer.FULL_POINTS,
-        'is_finished': bool(steps) and current is None,
+        'is_finished': is_finished,
     }
+    if is_finished:
+        context['next_interrogation'] = get_next_interrogation(
+            request.user,
+            interrogation,
+        )
+
     return render(request, 'interrogations/detail.html', context)

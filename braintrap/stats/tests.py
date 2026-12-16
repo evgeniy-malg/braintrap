@@ -1,4 +1,9 @@
-__all__ = ('LeaderboardTests', 'ProfileStatsTests')
+__all__ = (
+    'FriendLookTests',
+    'LeaderboardTests',
+    'ProfileStatsTests',
+    'RadarTests',
+)
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
@@ -6,6 +11,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from cases.models import Case, Confidence, Option, Verdict
+from shop.models import Purchase, ShopItem
 from stats.schemas import PlayerStats
 from stats.services import (
     build_board,
@@ -13,6 +19,12 @@ from stats.services import (
     get_rank,
 )
 from traps.models import Trap
+from users.models import Friendship
+
+
+def __dir__():
+    return __all__
+
 
 User = get_user_model()
 
@@ -206,5 +218,54 @@ class LeaderboardTests(TestCase):
             get_leaderboards_context(user)
 
 
-def __dir__():
-    return __all__
+class RadarTests(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(username='holmes', password='123')
+        self.client.force_login(user)
+
+    def test_no_radar_with_few_traps(self):
+        Trap.objects.create(name='Одна', description='...')
+        response = self.client.get(reverse('stats:profile'))
+        self.assertNotContains(response, 'radarChart')
+        self.assertContains(response, 'Паутина появится')
+
+    def test_radar_with_three_traps(self):
+        for name in ('Первая', 'Вторая', 'Третья'):
+            Trap.objects.create(name=name, description='...')
+
+        response = self.client.get(reverse('stats:profile'))
+        self.assertContains(response, 'radarChart')
+
+
+class FriendLookTests(TestCase):
+    def test_friend_sees_wings(self):
+        me = User.objects.create_user(username='holmes', password='123')
+        friend = User.objects.create_user(username='watson', password='123')
+        Friendship.objects.create(user=me, friend=friend)
+        Friendship.objects.create(user=friend, friend=me)
+        wings = ShopItem.objects.create(
+            kind=ShopItem.Kind.WINGS,
+            name='Тестовые крылья',
+            price=0,
+            css_class='wings-test',
+        )
+        Purchase.objects.create(user=friend, item=wings, is_equipped=True)
+
+        case = Case.objects.create(title='Дело', statement='...')
+        option = Option.objects.create(
+            case=case,
+            letter='A',
+            text='да',
+            is_correct=True,
+            explanation='...',
+        )
+        Verdict.objects.create(user=friend, case=case, option=option)
+
+        self.client.force_login(me)
+        response = self.client.get(reverse('stats:profile'))
+        self.assertContains(response, 'wings-test')
+
+        boards = get_leaderboards_context(me)['leaderboards']
+        row = boards['friends']['solved'][0]
+        self.assertEqual(row['username'], 'watson')
+        self.assertEqual(row['look'][ShopItem.Kind.WINGS], 'wings-test')

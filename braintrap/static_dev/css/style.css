@@ -2205,8 +2205,10 @@ a.room-card:hover {
 
 .leader-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     margin-bottom: 0.5rem;
 }
 
@@ -2217,10 +2219,20 @@ a.room-card:hover {
 
 .leader-name {
     display: flex;
+    flex: 1 1 15rem;
     align-items: center;
     gap: 1rem;
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+.leader-name > span:last-child {
+    min-width: 0;
+}
+
+.leader-row .avatar-xs {
+    flex-shrink: 0;
+    margin: 0.2rem 0.6rem;
 }
 
 .place-badge {
@@ -2284,7 +2296,79 @@ a.room-card:hover {
     background-color: #f2c94c;
 }
 
-.friend-pill {
-    min-height: 40px;
-    cursor: default;
+.avatar-xs .avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 2px;
+}
+
+.avatar-xs {
+    margin: 0.4rem 1rem;
+}
+
+.friend-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1.2rem 0.4rem 0.4rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+}
+
+.friend-name {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.friend-title {
+    display: block;
+    color: #c3c6cc;
+    font-size: 0.8rem;
+    font-style: italic;
+    font-weight: 400;
+}
+
+#result,
+#question,
+.step-card {
+    scroll-margin-top: 1.5rem;
+}
+
+.next-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+@media (max-width: 576px) {
+    .rooms {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .room-card {
+        min-height: 0;
+        padding: 1.5rem;
+    }
+
+    .room-head {
+        gap: 1rem;
+    }
+
+    .room-image {
+        height: 5rem;
+    }
+
+    .room-title {
+        font-size: 1.5rem;
+    }
+
+    .case-footer {
+        flex-wrap: wrap;
+    }
 }

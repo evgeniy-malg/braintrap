@@ -11,6 +11,10 @@ import users.forms
 from users.models import Friendship, UserInvite
 
 
+def __dir__():
+    return __all__
+
+
 def add_mutual_friends(user_a, user_b):
     if user_a == user_b:
         return False
@@ -84,7 +88,3 @@ def accept_invite(request, code):
         'already_friends': already_friends,
     }
     return render(request, 'users/invite.html', context)
-
-
-def __dir__():
-    return __all__

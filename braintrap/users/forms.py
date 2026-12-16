@@ -5,11 +5,12 @@ from django.contrib.auth import get_user_model
 import django.contrib.auth.forms
 import django.forms
 
-User = get_user_model()
-
 
 def __dir__():
     return __all__
+
+
+User = get_user_model()
 
 
 class BootstrapFormMixin:

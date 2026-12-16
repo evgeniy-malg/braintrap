@@ -15,11 +15,12 @@ from shop.services import get_earned_xp
 
 __all__ = ('IllusionTests',)
 
-MEDIA_ROOT = tempfile.mkdtemp()
-
 
 def __dir__():
     return __all__
+
+
+MEDIA_ROOT = tempfile.mkdtemp()
 
 
 def make_image():
@@ -78,7 +79,7 @@ class IllusionTests(TestCase):
     def test_answer_is_saved_once(self):
         self.client.force_login(self.user)
         response = self.client.post(self.url, {'option': self.wrong.pk})
-        self.assertRedirects(response, self.url)
+        self.assertRedirects(response, self.url + '#result')
 
         self.client.post(self.url, {'option': self.right.pk})
         answer = IllusionAnswer.objects.get(user=self.user)
@@ -102,4 +103,4 @@ class IllusionTests(TestCase):
         ):
             response = self.client.post(self.url, {'option': self.right.pk})
 
-        self.assertRedirects(response, self.url)
+        self.assertRedirects(response, self.url + '#result')

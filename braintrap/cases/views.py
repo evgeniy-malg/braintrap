@@ -1,5 +1,6 @@
 from django.db import IntegrityError
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
 from cases.forms import ConfidenceForm
@@ -85,7 +86,19 @@ class CaseDetailView(DetailView):
         if verdict is None and 'form' not in context:
             context['form'] = ConfidenceForm(case=self.object)
 
+        if verdict:
+            context['next_case'] = self.get_next_case()
+
         return context
+
+    def get_next_case(self):
+        cases = (
+            Case.objects.published()
+            .exclude(pk=self.object.pk)
+            .exclude(verdicts__user=self.request.user)
+            .order_by('id')
+        )
+        return cases.filter(pk__gt=self.object.pk).first() or cases.first()
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -100,6 +113,7 @@ class CaseDetailView(DetailView):
                 if not self.get_verdict():
                     raise
 
-            return redirect('cases:detail', pk=self.object.pk)
+            url = reverse('cases:detail', args=[self.object.pk])
+            return redirect(f'{url}#result')
 
         return self.render_to_response(self.get_context_data(form=form))

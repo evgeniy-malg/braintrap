@@ -16,7 +16,7 @@
     <div class="row g-4">
       <div class="col-lg-8">
         {% if current_q %}
-          <div class="room-panel mb-4">
+          <div class="room-panel mb-4" id="question">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <span class="room-badge">{{ current_q.badge }}</span>
               <span class="small text-secondary">
@@ -121,7 +121,7 @@
                   </div>
                 {% endfor %}
               </div>
-              <a href="{% url 'stats:room' %}" class="case-start">Следующий вопрос →</a>
+              <a href="{% url 'stats:room' %}#question" class="case-start">Следующий вопрос →</a>
             {% endif %}
           </div>
         {% else %}
@@ -154,7 +154,7 @@
           <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">Все вопросы</h3>
           <div class="d-flex flex-column gap-2 room-questions-scroll">
             {% for q in questions %}
-              <a href="?q={{ q.key }}"
+              <a href="?q={{ q.key }}#question"
                  class="dossier-row py-2 px-3 text-decoration-none {% if current_q and q.key == current_q.key %}is-self{% endif %}"
                  style="color: #ecebe6">
                 <span class="small text-truncate" style="max-width: 220px;">{{ q.short_title }}</span>

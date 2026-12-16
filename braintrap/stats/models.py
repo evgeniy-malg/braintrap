@@ -5,6 +5,10 @@ from django.db import models
 __all__ = ('StatGuess', 'StatQuestion')
 
 
+def __dir__():
+    return __all__
+
+
 class StatQuestion(models.Model):
     title = models.CharField(
         'короткое название',
@@ -89,7 +93,3 @@ class StatGuess(models.Model):
 
     def __str__(self):
         return f'{self.user}: {self.kind} #{self.target_id} -> {self.guess}%'
-
-
-def __dir__():
-    return __all__

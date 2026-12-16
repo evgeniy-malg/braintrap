@@ -1,0 +1,8 @@
+<div class="next-nav">
+  <a href="{{ back_url }}" class="back-link mb-0">{{ back_label }}</a>
+  {% if next_url %}
+    <a href="{{ next_url }}" class="case-start">{{ label }} →</a>
+  {% else %}
+    <p class="section-hint mb-0">{{ done_text }}</p>
+  {% endif %}
+</div>
