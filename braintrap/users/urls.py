@@ -5,6 +5,11 @@ from django.urls import path
 
 from users import views
 
+
+def __dir__():
+    return __all__
+
+
 app_name = 'users'
 
 urlpatterns = [
@@ -17,7 +22,3 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('signup/', views.signup, name='signup'),
 ]
-
-
-def __dir__():
-    return __all__

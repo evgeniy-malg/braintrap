@@ -56,7 +56,7 @@
         {% for row in rows %}
           {% with step=row.step answer=row.answer %}
             {% if row.state == "done" %}
-              <div class="step-card">
+              <div class="step-card" id="step-{{ step.number }}">
                 <div class="step-head">
                   <span class="step-number">{{ step.number }}</span>
                   <h3 class="step-question">{{ step.question }}</h3>
@@ -77,7 +77,7 @@
                 <p class="step-explanation">{{ step.explanation|linebreaksbr }}</p>
               </div>
             {% elif row.state == "current" %}
-              <div class="step-card step-current">
+              <div class="step-card step-current" id="step-{{ step.number }}">
                 <div class="step-head">
                   <span class="step-number">{{ step.number }}</span>
                   <h3 class="step-question">{{ step.question }}</h3>
@@ -91,12 +91,12 @@
                 <form method="post">
                   {% csrf_token %}
                   {% for option in step.options.all %}
-                    <label class="option-choice {% if option.id == wrong_option_id %}option-crossed{% endif %}">
+                    <label class="option-choice {% if option.id in crossed %}option-crossed{% endif %}">
                       <input type="radio"
                              name="option"
                              value="{{ option.id }}"
                              required
-                             {% if option.id == wrong_option_id %}disabled{% endif %}>
+                             {% if option.id in crossed %}disabled{% endif %}>
                       <span>{{ option.text }}</span>
                     </label>
                   {% endfor %}
@@ -120,6 +120,13 @@
             <p class="analysis-subheading">Итог: {{ total_points }} из {{ max_points }} очков</p>
             <p>{{ interrogation.conclusion|linebreaksbr }}</p>
           </div>
+          {% url 'interrogations:list' as list_url %}
+          {% if next_interrogation %}
+            {% url 'interrogations:detail' next_interrogation.pk as next_url %}
+            {% include "includes/next_link.html" with next_url=next_url label="Следующий допрос" back_url=list_url back_label="← Все допросы" %}
+          {% else %}
+            {% include "includes/next_link.html" with done_text="Ты закрыл все допросы!" back_url=list_url back_label="← Все допросы" %}
+          {% endif %}
         {% endif %}
       {% else %}
         <p class="section-hint">

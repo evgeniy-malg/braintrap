@@ -3,6 +3,10 @@ __all__ = ('PlayerStats', 'TrapStat', 'players_adapter')
 from pydantic import BaseModel, computed_field, ConfigDict, Field, TypeAdapter
 
 
+def __dir__():
+    return __all__
+
+
 class TrapStat(BaseModel):
     model_config = ConfigDict(strict=True, extra='forbid')
 
@@ -29,7 +33,3 @@ class PlayerStats(BaseModel):
 
 
 players_adapter = TypeAdapter(list[PlayerStats])
-
-
-def __dir__():
-    return __all__

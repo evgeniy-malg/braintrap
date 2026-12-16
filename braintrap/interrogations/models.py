@@ -6,6 +6,7 @@ __all__ = (
     'Interrogation',
     'Step',
     'StepAnswer',
+    'StepAttempt',
     'StepOption',
     'Suspect',
 )
@@ -143,8 +144,6 @@ class StepAnswer(models.Model):
         related_name='answers',
         verbose_name='шаг',
     )
-    attempts = models.PositiveSmallIntegerField('попыток', default=0)
-    is_solved = models.BooleanField('решён', default=False)
 
     class Meta:
         verbose_name = 'ответ на шаг'
@@ -160,6 +159,22 @@ class StepAnswer(models.Model):
         return f'{self.user} — {self.step}'
 
     @property
+    def attempts(self):
+        return len(self.tries.all())
+
+    @property
+    def is_solved(self):
+        return any(attempt.option.is_correct for attempt in self.tries.all())
+
+    @property
+    def wrong_option_ids(self):
+        return {
+            attempt.option_id
+            for attempt in self.tries.all()
+            if not attempt.option.is_correct
+        }
+
+    @property
     def is_finished(self):
         return self.is_solved or self.attempts >= 2
 
@@ -172,3 +187,32 @@ class StepAnswer(models.Model):
             return self.FULL_POINTS
 
         return self.FULL_POINTS // 2
+
+
+class StepAttempt(models.Model):
+    answer = models.ForeignKey(
+        StepAnswer,
+        on_delete=models.CASCADE,
+        related_name='tries',
+        verbose_name='ответ на шаг',
+    )
+    option = models.ForeignKey(
+        StepOption,
+        on_delete=models.CASCADE,
+        related_name='attempts',
+        verbose_name='выбранный вариант',
+    )
+
+    class Meta:
+        verbose_name = 'попытка'
+        verbose_name_plural = 'попытки'
+        ordering = ('id',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('answer', 'option'),
+                name='unique_answer_option',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.answer} → {self.option}'

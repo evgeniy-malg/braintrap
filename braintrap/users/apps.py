@@ -5,6 +5,10 @@ from django.conf import settings
 from django.db.models.signals import post_save
 
 
+def __dir__():
+    return __all__
+
+
 class UsersConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'users'
@@ -22,7 +26,3 @@ class UsersConfig(AppConfig):
             sender=settings.AUTH_USER_MODEL,
             weak=False,
         )
-
-
-def __dir__():
-    return __all__
