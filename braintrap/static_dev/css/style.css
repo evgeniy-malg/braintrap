@@ -2372,3 +2372,28 @@ a.room-card:hover {
         flex-wrap: wrap;
     }
 }
+
+.room-summary {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background-color: rgba(242, 201, 76, 0.08);
+    border: 1.5px solid rgba(242, 201, 76, 0.45);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.room-summary-title {
+    margin-bottom: 0.5rem;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.room-summary-error {
+    color: #f2c94c;
+}
+
+.room-next {
+    display: flex;
+    justify-content: center;
+}
