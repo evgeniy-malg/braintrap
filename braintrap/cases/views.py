@@ -92,12 +92,8 @@ class CaseDetailView(DetailView):
         return context
 
     def get_next_case(self):
-        cases = (
-            Case.objects.published()
-            .exclude(pk=self.object.pk)
-            .exclude(verdicts__user=self.request.user)
-            .order_by('id')
-        )
+        cases = Case.objects.published().exclude(pk=self.object.pk)
+        cases = cases.exclude(verdicts__user=self.request.user).order_by('id')
         return cases.filter(pk__gt=self.object.pk).first() or cases.first()
 
     def post(self, request, *args, **kwargs):

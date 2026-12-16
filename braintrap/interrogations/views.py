@@ -57,12 +57,9 @@ def get_next_interrogation(user, interrogation):
             key = answer.step.interrogation_id
             finished[key] = finished.get(key, 0) + 1
 
-    candidates = (
-        Interrogation.objects.filter(is_published=True)
-        .exclude(pk=interrogation.pk)
-        .annotate(steps_count=Count('steps'))
-        .order_by('id')
-    )
+    candidates = Interrogation.objects.filter(is_published=True)
+    candidates = candidates.exclude(pk=interrogation.pk)
+    candidates = candidates.annotate(steps_count=Count('steps')).order_by('id')
     unfinished = [
         item
         for item in candidates

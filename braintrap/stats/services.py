@@ -10,8 +10,8 @@ from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Q
 
 from cases.models import Verdict
-from stats.models import StatGuess, StatQuestion
 from shop.services import get_looks
+from stats.models import StatGuess, StatQuestion
 from stats.schemas import players_adapter
 from users.models import Friendship
 
@@ -150,7 +150,7 @@ def get_leaderboards_context(user, limit=10):
     ]
     looks = get_looks(
         {row['user_id'] for row in rows}
-        | {friend.id for friend in friends_list}
+        | {friend.id for friend in friends_list},
     )
     for row in rows:
         row['look'] = looks[row['user_id']]
