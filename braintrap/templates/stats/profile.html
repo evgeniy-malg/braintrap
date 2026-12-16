@@ -1,106 +1,114 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% load static %}
 {% block title %}Профиль — {{ callsign }}{% endblock %}
-
 {% block content %}
-<div class="container py-4">
+  <div class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 class="page-title mb-0">
-            Личное дело: <span class="logo-accent">{{ callsign }}</span>
-        </h1>
+      <h1 class="page-title mb-0">
+        Личное дело: <span class="logo-accent">{{ callsign }}</span>
+      </h1>
     </div>
-
     <div class="features mb-4">
-        <div class="profile-stat-card">
-            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <div class="profile-stat-value">{{ total_count }}</div>
-            <div class="feature-title">Решено дел</div>
-            <div class="feature-text mb-0">Всего вынесено вердиктов</div>
-        </div>
-
-        <div class="profile-stat-card">
-            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>
-            <div class="profile-stat-value">{{ solved_count }}</div>
-            <div class="feature-title">Раскрыто верно</div>
-            <div class="feature-text mb-0">Безошибочные расследования</div>
-        </div>
-
-        <div class="profile-stat-card">
-            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <circle cx="12" cy="12" r="6"></circle>
-                <circle cx="12" cy="12" r="2"></circle>
-            </svg>
-            <div class="profile-stat-value">{{ accuracy }}%</div>
-            <div class="feature-title">Точность</div>
-            <div class="feature-text mb-0">Доля верных вердиктов</div>
-        </div>
-
-        <div class="profile-stat-card">
-            <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-                <path d="M4 22h16"></path>
-                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-            </svg>
-            <div class="profile-stat-value">{{ rank }}</div>
-            <div class="feature-title">Звание</div>
-            <div class="feature-text mb-0">Текущий ранг детектива</div>
-        </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <div class="profile-stat-value">{{ total_count }}</div>
+        <div class="feature-title">Решено дел</div>
+        <div class="feature-text mb-0">Всего вынесено вердиктов</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <div class="profile-stat-value">{{ solved_count }}</div>
+        <div class="feature-title">Раскрыто верно</div>
+        <div class="feature-text mb-0">Безошибочные расследования</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <div class="profile-stat-value">{{ accuracy }}%</div>
+        <div class="feature-title">Точность</div>
+        <div class="feature-text mb-0">Доля верных вердиктов</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+        <div class="profile-stat-value">{{ rank }}</div>
+        <div class="feature-title">Звание</div>
+        <div class="feature-text mb-0">Текущий ранг детектива</div>
+      </div>
     </div>
-
     <div class="profile-panel">
-        <h2 class="section-title mb-1">Устойчивость к ловушкам</h2>
-        <p class="feature-text mb-4">
-            Показывает, насколько успешно вы распознаёте когнитивные искажения в делах
-        </p>
-
-        <div class="row g-4 align-items-center">
-            <div class="col-12 col-lg-7">
-                <svg id="radarChart" viewBox="0 0 820 440" class="w-100 h-auto"></svg>
-            </div>
-
-            <div class="col-12 col-lg-5">
-                <div class="d-flex flex-column gap-2">
-                    {% for trap in trap_stats %}
-                    <div class="profile-trap-row">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-semibold" style="color: #ecebe6;">{{ trap.name }}</span>
-                            <span class="fw-bold" style="color: #f2c94c;">{{ trap.resistance }}%</span>
-                        </div>
-                        <div class="progress mb-1" style="height: 6px; background: rgba(255, 255, 255, 0.12);">
-                            <div
-                                    class="progress-bar"
-                                    role="progressbar"
-                                    style="width: {{ trap.resistance }}%; background-color: #f2c94c;"
-                                    aria-valuenow="{{ trap.resistance }}"
-                                    aria-valuemin="0"
-                                    aria-valuemax="100"
-                            ></div>
-                        </div>
-                        <div class="small" style="color: #c3c6cc;">
-                            Ставил на неё в среднем {{ trap.pull }}% · встречалась {{ trap.shown }} раз
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
+      <h2 class="section-title mb-1">Устойчивость к ловушкам</h2>
+      <p class="feature-text mb-4">Показывает, насколько успешно вы распознаёте когнитивные искажения в делах</p>
+      <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-7">
+          <svg id="radarChart" viewBox="0 0 760 620" class="w-100 h-auto">
+          </svg>
         </div>
+        <div class="col-12 col-lg-5">
+          <div class="d-flex flex-column gap-2">
+            {% for trap in trap_stats %}
+              <div class="profile-trap-row">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold">{{ trap.name }}</span>
+                  <span class="fw-bold trap-percent">{{ trap.resistance }}%</span>
+                </div>
+                <div class="progress trap-progress mb-1">
+                  <div class="progress-bar"
+                       role="progressbar"
+                       style="width: {{ trap.resistance }}%"
+                       aria-valuenow="{{ trap.resistance }}"
+                       aria-valuemin="0"
+                       aria-valuemax="100"></div>
+                </div>
+                <div class="small trap-note">
+                  Ставил на неё в среднем {{ trap.pull }}% · встречалась {{ trap.shown }} раз
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
     </div>
-
-{{ trap_stats|json_script:"trap-stats-data" }}
-<script>
+    {{ trap_stats|json_script:"trap-stats-data" }}
+    <script>
     document.addEventListener('DOMContentLoaded', () => {
       const dataEl = document.getElementById('trap-stats-data');
       const svg = document.getElementById('radarChart');
@@ -109,9 +117,9 @@
       const trapData = JSON.parse(dataEl.textContent);
       if (!Array.isArray(trapData) || trapData.length < 3) return;
 
-      const cx = 410;
-      const cy = 220;
-      const maxR = 135;
+      const cx = 380;
+      const cy = 310;
+      const maxR = 200;
       const count = trapData.length;
       const ns = 'http://' + 'www.w3.org/2000/svg';
 
@@ -121,6 +129,21 @@
           el.setAttribute(k, v);
         }
         return el;
+      };
+
+      const splitName = (name) => {
+        const words = name.split(' ');
+        if (words.length < 2) return [name];
+
+        let best = 1;
+        for (let k = 1; k < words.length; k++) {
+          const left = words.slice(0, k).join(' ').length;
+          const right = words.slice(k).join(' ').length;
+          const bestLeft = words.slice(0, best).join(' ').length;
+          const bestRight = words.slice(best).join(' ').length;
+          if (Math.max(left, right) < Math.max(bestLeft, bestRight)) best = k;
+        }
+        return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
       };
 
       const getPoint = (index, radius) => {
@@ -163,20 +186,30 @@
           })
         );
 
-        const labelPos = getPoint(i, maxR + 18);
+        const labelPos = getPoint(i, maxR + 24);
         const cos = Math.cos(labelPos.angle);
         const anchor = cos > 0.1 ? 'start' : cos < -0.1 ? 'end' : 'middle';
 
+        const lines = [...splitName(item.name), `${item.resistance}%`];
         const label = createEl('text', {
           x: labelPos.x,
-          y: labelPos.y,
+          y: labelPos.y - ((lines.length - 1) * 21) / 2,
           fill: '#ecebe6',
-          'font-size': '13',
+          'font-size': '18',
+          'font-weight': '600',
           'font-family': 'inherit',
           'dominant-baseline': 'middle',
           'text-anchor': anchor,
         });
-        label.textContent = `${item.name} (${item.resistance}%)`;
+        lines.forEach((text, n) => {
+          const line = createEl('tspan', {x: labelPos.x, dy: n ? 21 : 0});
+          if (n === lines.length - 1) {
+            line.setAttribute('fill', '#f2c94c');
+            line.setAttribute('font-weight', '800');
+          }
+          line.textContent = text;
+          label.appendChild(line);
+        });
         svg.appendChild(label);
       });
 
@@ -192,7 +225,7 @@
           points: dataPts,
           fill: 'rgba(242, 201, 76, 0.28)',
           stroke: '#f2c94c',
-          'stroke-width': '2.5',
+          'stroke-width': '3',
         })
       );
 
@@ -202,56 +235,42 @@
           createEl('circle', {
             cx: p.x,
             cy: p.y,
-            r: '4.5',
+            r: '6',
             fill: '#f2c94c',
           })
         );
       });
     });
-</script>
-
-{% include 'includes/leaderboard.html' %}
-
-<!-- Друзья и инвайт-ссылка -->
-<div class="profile-panel mt-4">
-    <h2 class="section-title mb-1">Друзья и приглашение</h2>
-    <p class="text-secondary mb-3">Отправь ссылку другу — после перехода вы автоматически появитесь друг у друга в
-        рейтинге</p>
-
-    <div class="invite-row mb-3">
-        <input type="text" id="invite-link-input" class="invite-input" value="{{ invite_url }}" readonly>
-        <button type="button" class="case-start border-0" onclick="copyInviteLink(this)">
-            Скопировать ссылку
-        </button>
+    </script>
+    {% include "includes/leaderboard.html" %}
+    <!-- Друзья и инвайт-ссылка -->
+    <div class="profile-panel mt-4">
+      <h2 class="section-title mb-1">Друзья и приглашение</h2>
+      <p class="text-secondary mb-3">
+        Отправь ссылку другу — после перехода вы автоматически появитесь друг у друга в
+        рейтинге
+      </p>
+      <div class="invite-row mb-3">
+        <input type="text"
+               id="invite-link-input"
+               class="invite-input"
+               value="{{ invite_url }}"
+               readonly>
+        <button type="button" class="case-start border-0" data-copy-invite>Скопировать ссылку</button>
+      </div>
+      {% if friends_list %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for friend in friends_list %}
+            <span class="category-pill friend-pill">
+              <i data-lucide="user" class="category-icon"></i>
+              <span>{{ friend.username }}</span>
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">Пока никого нет. Поделись ссылкой выше, чтобы начать гонку с друзьями!</p>
+      {% endif %}
     </div>
-
-    {% if friends_list %}
-    <div class="d-flex flex-wrap gap-2">
-        {% for friend in friends_list %}
-        <span class="category-pill" style="min-height: 40px; cursor: default;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span>{{ friend.username }}</span>
-                    </span>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p class="text-secondary mb-0">Пока никого нет. Поделись ссылкой выше, чтобы начать гонку с друзьями!</p>
-    {% endif %}
-</div>
-</div>
-
-<script>
-    function copyInviteLink(btn) {
-        const input = document.getElementById('invite-link-input');
-        navigator.clipboard.writeText(input.value).then(() => {
-            const oldText = btn.textContent;
-            btn.textContent = 'Скопировано!';
-            setTimeout(() => { btn.textContent = oldText; }, 2000);
-        });
-    }
-</script>
+  </div>
+  <script src="{% static 'js/invite.js' %}" defer></script>
 {% endblock %}

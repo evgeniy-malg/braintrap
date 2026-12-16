@@ -1,9 +1,11 @@
 __all__ = ()
 
 
+from django.contrib.auth import get_user_model
 import django.contrib.auth.forms
-from django.contrib.auth.models import User
 import django.forms
+
+User = get_user_model()
 
 
 def __dir__():

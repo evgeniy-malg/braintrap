@@ -16,6 +16,13 @@ black:
   script:
     - black --check --verbose -- .
 
+html_format:
+  stage: lint
+  image: python:3.12-slim
+  script:
+    - pip install djlint==1.54.8
+    - djlint braintrap/templates --check
+
 django:
   stage: test
   image: python:3.11

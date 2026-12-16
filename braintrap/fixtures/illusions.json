@@ -1,0 +1,506 @@
+[
+  {
+    "model": "illusions.illusion",
+    "pk": 1,
+    "fields": {
+      "title": "Слон Шепарда",
+      "image": "illusions/elephant.jpg",
+      "question": "Сколько ног у слона?",
+      "explanation": "Сосчитать точно не получится. Внизу четыре ступни, но художник Роджер Шепард нарисовал ноги так, что светлые просветы между ними тоже похожи на ноги, а тёмные контуры — на промежутки. Пока смотришь на ступни, ног четыре, а когда ведёшь взгляд вверх, к телу, их становится больше. Мозг всё время переключается между двумя прочтениями и не может выбрать одно.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 1,
+    "fields": {
+      "illusion": 1,
+      "letter": "A",
+      "text": "Четыре",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 2,
+    "fields": {
+      "illusion": 1,
+      "letter": "B",
+      "text": "Пять",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 3,
+    "fields": {
+      "illusion": 1,
+      "letter": "C",
+      "text": "Сосчитать невозможно",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 2,
+    "fields": {
+      "title": "Стрелки Мюллер-Лайера",
+      "image": "illusions/muller-lyer.png",
+      "question": "Какой отрезок длиннее, если не считать стрелки?",
+      "explanation": "Отрезки одинаковые. Стрелки наружу мозг читает как дальний угол комнаты, а стрелки внутрь — как ближний угол коробки. То, что «дальше», он мысленно увеличивает, поэтому верхний отрезок кажется длиннее.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 4,
+    "fields": {
+      "illusion": 2,
+      "letter": "A",
+      "text": "Верхний, он заметно длиннее",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 5,
+    "fields": {
+      "illusion": 2,
+      "letter": "B",
+      "text": "Оба одинаковой длины",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 6,
+    "fields": {
+      "illusion": 2,
+      "letter": "C",
+      "text": "Нижний, он чуть длиннее",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 3,
+    "fields": {
+      "title": "Утка или кролик",
+      "image": "illusions/duck-rabbit.png",
+      "question": "Кто нарисован на картинке?",
+      "explanation": "Нарисованы оба. Если клюв слева, это утка. Если это уши, перед нами кролик, который смотрит вправо. Мозг не может видеть обе версии одновременно и переключается между ними. Кого ты заметил первым, зависит от того, чего ты ожидал увидеть.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 7,
+    "fields": {
+      "illusion": 3,
+      "letter": "A",
+      "text": "И утка, и кролик",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 8,
+    "fields": {
+      "illusion": 3,
+      "letter": "B",
+      "text": "Утка с открытым клювом",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 9,
+    "fields": {
+      "illusion": 3,
+      "letter": "C",
+      "text": "Кролик с ушами назад",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 4,
+    "fields": {
+      "title": "Стена кафе",
+      "image": "illusions/cafe-wall.png",
+      "question": "Как идут серые горизонтальные линии?",
+      "explanation": "Все линии строго параллельны, проверь линейкой. Клинья появляются из-за сдвига чёрных и белых плиток: на границе тёмного и светлого глаз сильнее выделяет края и «наклоняет» линию. Эффект заметили на стене настоящего кафе в Бристоле.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 10,
+    "fields": {
+      "illusion": 4,
+      "letter": "A",
+      "text": "Сходятся клиньями",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 11,
+    "fields": {
+      "illusion": 4,
+      "letter": "B",
+      "text": "Изгибаются волной",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 12,
+    "fields": {
+      "illusion": 4,
+      "letter": "C",
+      "text": "Идут ровно и параллельно",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 5,
+    "fields": {
+      "title": "Треугольник Канижи",
+      "image": "illusions/kanizsa.png",
+      "question": "Сколько треугольников нарисовано на картинке?",
+      "explanation": "Ни одного целого. Есть только три «пакмана» и три уголка. Белый треугольник поверх всего мозг дорисовал сам: ему проще поверить в фигуру, которая закрывает части кругов, чем в случайно вырезанные куски. Мы так же достраиваем недостающие факты в истории, чтобы она выглядела цельной.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 13,
+    "fields": {
+      "illusion": 5,
+      "letter": "A",
+      "text": "Два, один поверх другого",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 14,
+    "fields": {
+      "illusion": 5,
+      "letter": "B",
+      "text": "Ни одного целого",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 15,
+    "fields": {
+      "illusion": 5,
+      "letter": "C",
+      "text": "Один белый треугольник",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 6,
+    "fields": {
+      "title": "Круги Эббингауза",
+      "image": "illusions/ebbinghaus.png",
+      "question": "Какой круг в центре больше: слева или справа?",
+      "explanation": "Круги одинаковые. Мозг оценивает размер не сам по себе, а по соседям: среди больших кругов центральный кажется маленьким, среди маленьких — большим. Так же цена кажется низкой рядом с дорогими товарами.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 16,
+    "fields": {
+      "illusion": 6,
+      "letter": "A",
+      "text": "Они одного размера",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 17,
+    "fields": {
+      "illusion": 6,
+      "letter": "B",
+      "text": "Правый, он явно крупнее",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 18,
+    "fields": {
+      "illusion": 6,
+      "letter": "C",
+      "text": "Левый, просто это незаметно",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 7,
+    "fields": {
+      "title": "Змеи Китаоки",
+      "image": "illusions/snakes.jpg",
+      "question": "Двигаются ли круги на картинке?",
+      "explanation": "Картинка неподвижная, это обычный файл. Вращение создаёт порядок цветов: чёрный, синий, белый, жёлтый. Когда глаз скачет по картинке, мозг обрабатывает тёмные и светлые участки с разной скоростью и принимает эту разницу за движение. Если смотреть в одну точку, круги рядом с ней останавливаются.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 19,
+    "fields": {
+      "illusion": 7,
+      "letter": "A",
+      "text": "Медленно вращаются",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 20,
+    "fields": {
+      "illusion": 7,
+      "letter": "B",
+      "text": "Стоят на месте",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 21,
+    "fields": {
+      "illusion": 7,
+      "letter": "C",
+      "text": "Пульсируют к центру",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 8,
+    "fields": {
+      "title": "Ваза Рубина",
+      "image": "illusions/rubin-vase.png",
+      "question": "Что изображено на картинке?",
+      "explanation": "И ваза, и два профиля. Мозг всегда решает, что здесь фигура, а что фон. Белое в центре — ваза, чёрное по бокам — лица. Так же в споре одни и те же факты можно увидеть по-разному, если поменять, на что смотришь.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 22,
+    "fields": {
+      "illusion": 8,
+      "letter": "A",
+      "text": "Белая ваза на чёрном фоне",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 23,
+    "fields": {
+      "illusion": 8,
+      "letter": "B",
+      "text": "Два человека смотрят друг на друга",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 24,
+    "fields": {
+      "illusion": 8,
+      "letter": "C",
+      "text": "И то и другое",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 9,
+    "fields": {
+      "title": "Иллюзия Геринга",
+      "image": "illusions/hering.png",
+      "question": "Какие красные линии?",
+      "explanation": "Линии прямые и параллельные. Лучи из центра мозг читает как перспективу, будто мы летим вперёд, и «выгибает» всё, что их пересекает. Прямые выглядят кривыми из-за фона, а не из-за самих линий.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 25,
+    "fields": {
+      "illusion": 9,
+      "letter": "A",
+      "text": "Прямые и параллельные",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 26,
+    "fields": {
+      "illusion": 9,
+      "letter": "B",
+      "text": "Выгнуты в разные стороны",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 27,
+    "fields": {
+      "illusion": 9,
+      "letter": "C",
+      "text": "Сходятся к верху",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 10,
+    "fields": {
+      "title": "Рельсы Понцо",
+      "image": "illusions/ponzo.png",
+      "question": "Какая красная полоска длиннее?",
+      "explanation": "Полоски равны. Сходящиеся линии мозг принимает за рельсы, уходящие вдаль. Верхняя полоска как будто дальше, а раз она «далеко» и при этом такого же размера — значит, на самом деле больше. Мозг подправляет картинку за нас.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 28,
+    "fields": {
+      "illusion": 10,
+      "letter": "A",
+      "text": "Верхняя, она ближе к горизонту",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 29,
+    "fields": {
+      "illusion": 10,
+      "letter": "B",
+      "text": "Никакая, они равны",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 30,
+    "fields": {
+      "illusion": 10,
+      "letter": "C",
+      "text": "Нижняя, она шире",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 11,
+    "fields": {
+      "title": "Треугольник Пенроуза",
+      "image": "illusions/penrose.png",
+      "question": "Можно ли собрать такую фигуру из трёх брусков?",
+      "explanation": "Нельзя. Каждый угол по отдельности нарисован правильно, но вместе они противоречат друг другу: один брусок одновременно уходит и вглубь, и к нам. Мозг проверяет картинку по кусочкам и не замечает, что целиком она невозможна. Так же звучит рассуждение, в котором каждый шаг логичен, а вывод — нет.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 31,
+    "fields": {
+      "illusion": 11,
+      "letter": "A",
+      "text": "Да, если склеить углы под 60°",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 32,
+    "fields": {
+      "illusion": 11,
+      "letter": "B",
+      "text": "Да, это обычная рамка",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 33,
+    "fields": {
+      "illusion": 11,
+      "letter": "C",
+      "text": "Нет, в жизни такой нет",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusion",
+    "pk": 12,
+    "fields": {
+      "title": "Мерцающая сетка",
+      "image": "illusions/grid.png",
+      "question": "Сколько чёрных точек на пересечениях?",
+      "explanation": "Ни одной: все кружки белые. Чёрные точки «мигают» там, куда ты не смотришь прямо. Периферийное зрение плохо различает мелкие детали и достраивает картинку по контрасту с чёрными квадратами вокруг.",
+      "xp": 10,
+      "is_published": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 34,
+    "fields": {
+      "illusion": 12,
+      "letter": "A",
+      "text": "Ни одной",
+      "is_correct": true
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 35,
+    "fields": {
+      "illusion": 12,
+      "letter": "B",
+      "text": "Примерно десяток",
+      "is_correct": false
+    }
+  },
+  {
+    "model": "illusions.illusionoption",
+    "pk": 36,
+    "fields": {
+      "illusion": 12,
+      "letter": "C",
+      "text": "Почти на каждом",
+      "is_correct": false
+    }
+  }
+]

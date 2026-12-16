@@ -1,5 +1,7 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 
 from shop.models import Purchase, ShopItem
@@ -26,6 +28,15 @@ def item_value(item):
     return item.css_class
 
 
+def buy(user, item):
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        if get_balance(user) < item.price:
+            return None
+
+        return Purchase.objects.create(user=user, item=item, price=item.price)
+
+
 def handle_action(request):
     item_id = request.POST.get('item', '')
     if not item_id.isdigit():
@@ -39,21 +50,24 @@ def handle_action(request):
     purchase = Purchase.objects.filter(user=request.user, item=item).first()
 
     if action == 'buy' and purchase is None:
-        if get_balance(request.user) < item.price:
+        try:
+            purchase = buy(request.user, item)
+        except IntegrityError:
+            return
+
+        if purchase is None:
             messages.error(request, 'Не хватает XP.')
             return
 
-        purchase = Purchase.objects.create(
-            user=request.user,
-            item=item,
-            price=item.price,
-        )
         messages.success(request, f'«{item.name}» теперь твоё!')
         action = 'equip'
 
     if action == 'equip':
         if purchase is None and item.price == 0:
-            purchase = Purchase.objects.create(user=request.user, item=item)
+            purchase, _ = Purchase.objects.get_or_create(
+                user=request.user,
+                item=item,
+            )
 
         if purchase:
             Purchase.objects.filter(

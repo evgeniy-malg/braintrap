@@ -7,6 +7,7 @@
     <div class="page-head">
         <h1 class="page-title">Комната интуиции</h1>
         <p class="page-subtitle">Угадай, как отвечают другие игроки, и проверь своё чутье против друзей</p>
+        {% include "includes/ad.html" %}
     </div>
 
     <div class="row g-4">
@@ -16,8 +17,7 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <span class="room-badge">{{ current_q.badge }}</span>
                     <span class="small text-secondary">
-                        Отвечено вопросов: <strong
-                            class="text-light">{{ answered_count }} / {{ total_questions }}</strong>
+                        Отвечено вопросов: <strong class="text-light">{{ answered_count }} / {{ total_questions }}</strong>
                     </span>
                 </div>
 

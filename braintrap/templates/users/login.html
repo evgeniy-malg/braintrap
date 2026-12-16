@@ -1,32 +1,29 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
 {% block title %}Вход{% endblock %}
-
 {% block content %}
-<div class="auth-page">
+  <div class="auth-page">
     <div class="auth-card">
-        <h1 class="auth-title">Вход</h1>
-        <p class="auth-text">Покажи удостоверение, детектив.</p>
-
-        <form method="post" action="{% url 'users:login' %}" class="auth-form">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-            {% for error in form.non_field_errors %}
-                <div class="auth-error">{{ error }}</div>
-            {% endfor %}
-
-            {% for field in form %}
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}
-                    <div class="auth-error">{{ error }}</div>
-                {% endfor %}
-            {% endfor %}
-
-            <button type="submit" class="case-start auth-button">Войти →</button>
-        </form>
-
-        <p class="auth-switch">Нет аккаунта? <a href="{% url 'users:signup' %}">Зарегистрируйся</a></p>
+      <h1 class="auth-title">Вход</h1>
+      <p class="auth-text">Покажи удостоверение, детектив.</p>
+      <form method="post" action="{% url 'users:login' %}" class="auth-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% for error in form.non_field_errors %}
+          <div class="auth-error">{{ error }}</div>
+        {% endfor %}
+        {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <div class="auth-error">{{ error }}</div>
+          {% endfor %}
+        {% endfor %}
+        <button type="submit" class="case-start auth-button">Войти →</button>
+      </form>
+      <p class="auth-switch">
+        Нет аккаунта?
+        <a href="{% url 'users:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрируйся</a>
+      </p>
     </div>
-</div>
+  </div>
 {% endblock %}

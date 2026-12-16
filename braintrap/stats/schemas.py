@@ -31,6 +31,10 @@ class PlayerStats(BaseModel):
     total_verdicts: int = Field(gt=0)
     avg_confidence: float | None = Field(ge=0, le=100)
 
+    @property
+    def accuracy(self) -> float:
+        return self.solved_count / self.total_verdicts
+
 
 class Guess(BaseModel):
     model_config = ConfigDict(from_attributes=True)

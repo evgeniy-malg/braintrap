@@ -35,9 +35,6 @@ def signup(request):
 
     if request.method == 'POST' and form.is_valid():
         user = form.save()
-        user.is_active = True
-        user.save()
-
         login(request, user)
 
         if next_url and url_has_allowed_host_and_scheme(
@@ -46,7 +43,7 @@ def signup(request):
         ):
             return redirect(next_url)
 
-        return redirect(reverse('stats:profile'))
+        return redirect('stats:profile')
 
     return render(request, 'users/signup.html', context)
 

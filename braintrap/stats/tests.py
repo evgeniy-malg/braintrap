@@ -1,14 +1,20 @@
-__all__ = ('ProfileStatsTests', 'SpyRoomTests')
+__all__ = ('LeaderboardTests', 'ProfileStatsTests', 'SpyRoomTests')
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.test import TestCase
 from django.urls import reverse
 from parameterized import parameterized
 
 from cases.models import Case, Confidence, Option, Verdict
 from stats.models import StatGuess, StatQuestion
-from stats.services import get_spy_room_context
-from stats.views import get_rank
+from stats.schemas import PlayerStats
+from stats.services import (
+    build_board,
+    get_leaderboards_context,
+    get_rank,
+    get_spy_room_context,
+)
 from traps.models import Trap
 from users.models import Friendship
 
@@ -128,16 +134,85 @@ class ProfileStatsTests(TestCase):
     @parameterized.expand(
         [
             (0, 'Стажёр'),
-            (2, 'Стажёр'),
-            (3, 'Следователь'),
-            (6, 'Следователь'),
-            (7, 'Детектив'),
-            (14, 'Детектив'),
-            (15, 'Шерлок'),
+            (4, 'Стажёр'),
+            (5, 'Следователь'),
+            (11, 'Следователь'),
+            (12, 'Детектив'),
+            (19, 'Детектив'),
+            (20, 'Инспектор'),
+            (26, 'Инспектор'),
+            (27, 'Шерлок'),
         ],
     )
     def test_get_rank(self, count, expected):
         self.assertEqual(get_rank(count), expected)
+
+
+class LeaderboardTests(TestCase):
+    def player(self, pk, name, solved, total):
+        return PlayerStats(
+            id=pk,
+            username=name,
+            solved_count=solved,
+            total_verdicts=total,
+            avg_confidence=None,
+        )
+
+    def test_exact_accuracy_decides_place(self):
+        holmes = self.player(1, 'Холмс', 12, 17)
+        watson = self.player(2, 'Ватсон', 5, 7)
+        rows = build_board([holmes, watson], AnonymousUser(), 'accuracy', 10)
+
+        names = [row['username'] for row in rows]
+        self.assertEqual(names, ['Ватсон', 'Холмс'])
+        self.assertEqual(rows[0]['accuracy'], 71.43)
+        self.assertEqual(rows[1]['accuracy'], 70.59)
+
+    def test_equal_results_ordered_by_id(self):
+        first = self.player(1, 'Первый', 3, 4)
+        second = self.player(2, 'Второй', 3, 4)
+        rows = build_board([second, first], AnonymousUser(), 'accuracy', 10)
+
+        self.assertEqual([row['place'] for row in rows], [1, 2])
+        self.assertEqual(rows[0]['username'], 'Первый')
+
+    def test_me_added_below_top(self):
+        players = [self.player(pk, f'p{pk}', pk, 20) for pk in range(1, 5)]
+        me = User.objects.create_user(username='p1', password='123')
+        players[0] = self.player(me.id, 'p1', 0, 20)
+        rows = build_board(players, me, 'solved', 2)
+
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(rows[-1]['is_me'])
+        self.assertEqual(rows[-1]['place'], 4)
+
+    def test_confidence_board_uses_real_values(self):
+        user = User.objects.create_user(username='holmes', password='123')
+        case = Case.objects.create(title='Дело', statement='...')
+        right = Option.objects.create(
+            case=case,
+            letter='A',
+            text='да',
+            is_correct=True,
+            explanation='...',
+        )
+        wrong = Option.objects.create(
+            case=case,
+            letter='B',
+            text='нет',
+            explanation='...',
+        )
+        verdict = Verdict.objects.create(user=user, case=case, option=right)
+        Confidence.objects.create(verdict=verdict, option=right, value=70)
+        Confidence.objects.create(verdict=verdict, option=wrong, value=30)
+
+        boards = get_leaderboards_context(user)['leaderboards']
+        self.assertEqual(boards['global']['confidence'][0]['confidence'], 70)
+
+    def test_one_query_per_scope(self):
+        user = User.objects.create_user(username='holmes', password='123')
+        with self.assertNumQueries(3):
+            get_leaderboards_context(user)
 
 
 class SpyRoomTests(TestCase):

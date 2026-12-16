@@ -1,4 +1,4 @@
-__all__ = ('get_rank', 'profile_view', 'spy_room_view')
+__all__ = ('profile_view', 'spy_room_view')
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count
@@ -8,22 +8,14 @@ from django.urls import reverse
 from cases.models import Confidence, Verdict
 from stats.models import StatGuess
 from stats.schemas import TrapStat
-from stats.services import get_leaderboards_context, get_spy_room_context
+from stats.services import (
+    get_leaderboards_context,
+    get_rank,
+    get_solved_count,
+    get_spy_room_context,
+)
 from traps.models import Trap
 from users.models import UserInvite
-
-
-def get_rank(solved_count: int) -> str:
-    if solved_count >= 15:
-        return 'Шерлок'
-
-    if solved_count >= 7:
-        return 'Детектив'
-
-    if solved_count >= 3:
-        return 'Следователь'
-
-    return 'Стажёр'
 
 
 @login_required
@@ -32,7 +24,7 @@ def profile_view(request):
     verdicts = Verdict.objects.filter(user=user)
 
     total_count = verdicts.count()
-    solved_count = verdicts.filter(option__is_correct=True).count()
+    solved_count = get_solved_count(user)
     accuracy = round(solved_count / total_count * 100) if total_count else 0
 
     conf_qs = (

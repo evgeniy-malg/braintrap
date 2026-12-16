@@ -1,61 +1,84 @@
 {% load static %}
 <aside class="sidebar">
-    <a class="logo" href="{% url 'homepage:main' %}">
-        <img src="{% static 'images/logo.png' %}" alt="" class="logo-image">
-        <span class="logo-text">Brain<span class="logo-accent">Trap</span></span>
-        <span class="logo-tagline">Тренажёр критического мышления</span>
-    </a>
-
-    {% with app=request.resolver_match.app_name %}
+  <a class="logo" href="{% url 'homepage:main' %}">
+    <img src="{% static 'images/logo.png' %}" alt="" class="logo-image">
+    <span class="logo-text">Brain<span class="logo-accent">Trap</span></span>
+    <span class="logo-tagline">Тренажёр критического мышления</span>
+  </a>
+  {% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
     <nav class="sidebar-nav">
-        <a class="sidebar-link {% if app == 'homepage' %}active{% endif %}" href="{% url 'homepage:main' %}">
-            <i data-lucide="house"></i>
-            Главная
+      <a class="sidebar-link {% if app == 'homepage' %}active{% endif %}"
+         href="{% url 'homepage:main' %}">
+        <i data-lucide="house"></i>
+        Главная
+      </a>
+      <a class="sidebar-link {% if app == 'traps' %}active{% endif %}"
+         href="{% url 'traps:list' %}">
+        <i data-lucide="shield-alert"></i>
+        Ловушки
+      </a>
+      <a class="sidebar-link {% if app == 'cases' %}active{% endif %}"
+         href="{% url 'cases:list' %}">
+        <i data-lucide="folder-open"></i>
+        Дела
+      </a>
+      <a class="sidebar-link {% if app == 'interrogations' or app == 'illusions' or url_name == 'lab' or url_name == 'room' %}active{% endif %}"
+         href="{% url 'lab' %}">
+        <i data-lucide="key-round"></i>
+        Секретный этаж
+      </a>
+      {% if user.is_authenticated %}
+        <a class="sidebar-link {% if url_name == 'profile' %}active{% endif %}"
+           href="{% url 'stats:profile' %}">
+          <i data-lucide="trophy"></i>
+          Профиль
         </a>
-        <a class="sidebar-link {% if app == 'traps' %}active{% endif %}" href="{% url 'traps:list' %}">
-            <i data-lucide="shield-alert"></i>
-            Ловушки
+        <a class="sidebar-link {% if app == 'shop' %}active{% endif %}"
+           href="{% url 'shop:index' %}">
+          <i data-lucide="store"></i>
+          Магазин
         </a>
-        <a class="sidebar-link {% if app == 'cases' %}active{% endif %}" href="{% url 'cases:list' %}">
-            <i data-lucide="folder-open"></i>
-            Дела
+      {% endif %}
+      {% if user.is_superuser %}
+        <a class="sidebar-link" href="{% url 'admin:index' %}">
+          <i data-lucide="settings"></i>
+          Админка
         </a>
-        <a class="sidebar-link {% if app == 'interrogations' %}active{% endif %}" href="{% url 'interrogations:list' %}">
-            <i data-lucide="message-square"></i>
-            Лаборатория
-        </a>
-        <a class="sidebar-link {% if app == 'shop' %}active{% endif %}" href="{% url 'shop:index' %}">
-            <i data-lucide="shopping-bag"></i>
-            Магазин
-        </a>
-        {% if user.is_authenticated %}
-            <a class="sidebar-link {% if app == 'stats' %}active{% endif %}" href="{% url 'stats:profile' %}">
-                <i data-lucide="trophy"></i>
-                Профиль
-            </a>
-        {% endif %}
-        {% if user.is_superuser %}
-            <a class="sidebar-link" href="{% url 'admin:index' %}">
-                <i data-lucide="settings"></i>
-                Админка
-            </a>
-        {% endif %}
+      {% endif %}
     </nav>
-    {% endwith %}
-
-    <div class="sidebar-auth">
-        {% if user.is_authenticated %}
-            <div class="sidebar-user">
-                <i data-lucide="user-round"></i>
-                {{ user_rank }}
-            </div>
-            <form method="post" action="{% url 'users:logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="sidebar-button">Выйти</button>
-            </form>
-        {% else %}
-            <a class="sidebar-button sidebar-button-main" href="{% url 'users:signup' %}">Регистрация</a>
-            <a class="sidebar-button" href="{% url 'users:login' %}">Войти</a>
+  {% endwith %}
+  <div class="sidebar-auth">
+    {% if user.is_authenticated %}
+      <a href="{% url 'stats:profile' %}" class="sidebar-profile">
+        {% include "includes/avatar.html" with look=look size="md" %}
+        <span class="sidebar-profile-name">{{ user.username }}</span>
+        {% if look.title %}
+          <span class="avatar-title">«{{ look.title }}»</span>
         {% endif %}
-    </div>
+        <span class="sidebar-profile-meta">
+          <span class="sidebar-profile-rank">
+            <i data-lucide="star"></i>
+            {{ user_rank }}
+          </span>
+          <span class="sidebar-profile-xp">{{ xp }} XP</span>
+        </span>
+        <span class="rank-track">
+          <span class="rank-fill" style="width: {{ rank_progress }}%"></span>
+        </span>
+        {% if next_rank %}
+          <span class="sidebar-profile-next">До звания «{{ next_rank }}» осталось дел: {{ cases_left }}</span>
+        {% else %}
+          <span class="sidebar-profile-next">Высшее звание</span>
+        {% endif %}
+      </a>
+      <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="sidebar-button">Выйти</button>
+      </form>
+    {% else %}
+      <a class="sidebar-button sidebar-button-main"
+         href="{% url 'users:signup' %}">Регистрация</a>
+      <a class="sidebar-button" href="{% url 'users:login' %}">Войти</a>
+    {% endif %}
+  </div>
 </aside>

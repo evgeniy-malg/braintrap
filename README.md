@@ -74,12 +74,14 @@ copy .env.example .env
 cd braintrap
 python3 manage.py migrate
 python3 manage.py loaddata fixtures/data.json
+python3 manage.py loaddata fixtures/illusions.json
 python3 manage.py loaddata fixtures/stat_questions.json
 python3 manage.py createsuperuser
 python3 manage.py runserver
 ```
 
-`loaddata` загружает дела, ловушки, допросы и вопросы для комнаты интуиции.
+`loaddata` загружает дела, ловушки, допросы, иллюзии и вопросы для комнаты интуиции.
+Картинки иллюзий уже лежат в `media/illusions`.
 На Windows пишите `python` вместо `python3`.
 
 После запуска:
@@ -94,6 +96,13 @@ python3 manage.py runserver
 ```bash
 flake8 .
 black --check .
+djlint braintrap/templates --check
+```
+
+Если djlint нашёл неровные отступы в шаблонах, исправить их можно автоматически:
+
+```bash
+djlint braintrap/templates --reformat
 ```
 
 Тесты, из папки `braintrap`:

@@ -4,10 +4,16 @@ body {
     min-height: 100vh;
     color: #ecebe6;
     background-color: #2f3236;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     background-image: url('../images/chalkboard.jpg');
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
 }
 
 .page-title {
@@ -24,6 +30,7 @@ body {
     font-size: 1.4rem;
     font-weight: 500;
     margin-bottom: 2.5rem;
+    padding-right: 2rem;
 }
 
 .categories {
@@ -31,6 +38,14 @@ body {
     flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 3rem;
+}
+
+button.category-pill {
+    cursor: pointer;
+}
+
+.hide-solved [data-solved] {
+    display: none;
 }
 
 .category-pill {
@@ -214,26 +229,41 @@ body {
 }
 
 .page-head {
-    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
 }
 
-.decor-layer {
-    position: absolute;
-    top: -1rem;
-    right: 0;
-    width: 50%;
-    height: calc(100% + 1rem);
-    pointer-events: none;
+.page-head-text {
+    min-width: 0;
 }
 
-.decor {
-    position: absolute;
+.ad-banner {
+    flex: 0 0 28rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 11rem;
+    margin-top: -1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 2rem;
+    border: 2px solid rgba(242, 201, 76, 0.5);
+    border-radius: 24px;
+}
+
+.ad-text {
+    margin: 0;
     color: #ecebe6;
-    opacity: 0.3;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.25;
+    padding-left: 2.25rem;
 }
 
 @media (max-width: 992px) {
-    .decor-layer {
+    .ad-banner {
         display: none;
     }
 }
@@ -354,10 +384,6 @@ button.case-start {
     margin-top: 1rem;
     border: none;
     cursor: pointer;
-}
-
-.case-solved {
-    text-decoration: none;
 }
 
 .case-quote {
@@ -1058,6 +1084,18 @@ button.case-start {
     margin-top: 0.4rem;
     color: #a12d2d;
     font-size: 0.9rem;
+}
+
+.auth-help {
+    margin-top: 0.4rem;
+    color: #6b5d43;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.auth-help ul {
+    margin: 0;
+    padding-left: 1.1rem;
 }
 
 .auth-button {
@@ -1989,6 +2027,32 @@ a.room-card:hover {
     }
 }
 
+.illusion-image {
+    display: block;
+    width: 100%;
+    max-height: 30rem;
+    object-fit: contain;
+    margin-bottom: 1.5rem;
+    background-color: #fff;
+    border: 1px solid #cbb994;
+    border-radius: 24px;
+}
+
+.illusion-thumb {
+    width: 100%;
+    margin-bottom: 1rem;
+    background-color: #fff;
+    border: 1px solid #cbb994;
+    border-radius: 20px;
+}
+
+.illusion-question {
+    margin-bottom: 1.5rem;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
 .room-panel {
     padding: 1.5rem;
     background-color: rgba(22, 24, 27, 0.7);
@@ -2126,9 +2190,108 @@ a.room-card:hover {
     color: #ecebe6;
 }
 
+<<<<<<< braintrap/static_dev/css/style.css
 .room-summary {
     padding: 1rem 1.25rem;
     background-color: rgba(242, 201, 76, 0.08);
     border: 1.5px solid rgba(242, 201, 76, 0.45);
     border-radius: 16px;
+=======
+.room-wide .feature-link {
+    white-space: nowrap;
+}
+
+.lb-scope-btn {
+    min-height: 42px;
+}
+
+.lb-cat-btn {
+    min-height: 44px;
+    max-width: none;
+}
+
+.leader-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.leader-row.is-me {
+    border-color: #f2c94c;
+    background-color: rgba(242, 201, 76, 0.12);
+}
+
+.leader-name {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.place-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    color: #c3c6cc;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.place-1,
+.place-2,
+.place-3 {
+    border: none;
+    color: #2b2418;
+}
+
+.place-1 {
+    background-color: #f2c94c;
+}
+
+.place-2 {
+    background-color: #c3c6cc;
+}
+
+.place-3 {
+    background-color: #c98a5b;
+}
+
+.me-badge {
+    padding: 0.1rem 0.5rem;
+    margin-left: 0.25rem;
+    background-color: #f2c94c;
+    border-radius: 999px;
+    color: #2b2418;
+    font-size: 0.75rem;
+}
+
+.trap-percent {
+    color: #f2c94c;
+}
+
+.trap-note {
+    color: #c3c6cc;
+}
+
+.trap-progress {
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.trap-progress .progress-bar {
+    background-color: #f2c94c;
+}
+
+.friend-pill {
+    min-height: 40px;
+    cursor: default;
 }
