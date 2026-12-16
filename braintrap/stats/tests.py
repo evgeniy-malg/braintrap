@@ -3,20 +3,24 @@ __all__ = (
     'LeaderboardTests',
     'ProfileStatsTests',
     'RadarTests',
+    'SpyRoomTests',
 )
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.test import TestCase
 from django.urls import reverse
+from parameterized import parameterized
 
 from cases.models import Case, Confidence, Option, Verdict
 from shop.models import Purchase, ShopItem
+from stats.models import StatGuess, StatQuestion
 from stats.schemas import PlayerStats
 from stats.services import (
     build_board,
     get_leaderboards_context,
     get_rank,
+    get_spy_room_context,
 )
 from traps.models import Trap
 from users.models import Friendship
@@ -139,16 +143,21 @@ class ProfileStatsTests(TestCase):
         self.assertEqual(stats['Ошибка выжившего'], 65)
         self.assertEqual(stats['Апелляция к большинству'], 95)
 
-    def test_get_rank(self):
-        self.assertEqual(get_rank(0), 'Стажёр')
-        self.assertEqual(get_rank(4), 'Стажёр')
-        self.assertEqual(get_rank(5), 'Следователь')
-        self.assertEqual(get_rank(11), 'Следователь')
-        self.assertEqual(get_rank(12), 'Детектив')
-        self.assertEqual(get_rank(19), 'Детектив')
-        self.assertEqual(get_rank(20), 'Инспектор')
-        self.assertEqual(get_rank(26), 'Инспектор')
-        self.assertEqual(get_rank(27), 'Шерлок')
+    @parameterized.expand(
+        [
+            (0, 'Стажёр'),
+            (4, 'Стажёр'),
+            (5, 'Следователь'),
+            (11, 'Следователь'),
+            (12, 'Детектив'),
+            (19, 'Детектив'),
+            (20, 'Инспектор'),
+            (26, 'Инспектор'),
+            (27, 'Шерлок'),
+        ],
+    )
+    def test_get_rank(self, count, expected):
+        self.assertEqual(get_rank(count), expected)
 
 
 class LeaderboardTests(TestCase):
@@ -269,3 +278,162 @@ class FriendLookTests(TestCase):
         row = boards['friends']['solved'][0]
         self.assertEqual(row['username'], 'watson')
         self.assertEqual(row['look'][ShopItem.Kind.WINGS], 'wings-test')
+
+
+class SpyRoomTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='spy',
+            password='123',
+        )
+        self.q1 = StatQuestion.objects.create(
+            title='Вопрос 1',
+            prompt='Сколько процентов?',
+            hint='Подсказка 1',
+            actual_percent=50,
+            source='Источник 1',
+            is_published=True,
+            order=1,
+        )
+        self.q2 = StatQuestion.objects.create(
+            title='Вопрос 2',
+            prompt='Сколько процентов?',
+            hint='Подсказка 2',
+            actual_percent=60,
+            source='Источник 2',
+            is_published=True,
+            order=2,
+        )
+        self.hidden = StatQuestion.objects.create(
+            title='Скрытый вопрос',
+            prompt='Сколько процентов?',
+            hint='Подсказка 3',
+            actual_percent=70,
+            source='Источник 3',
+            is_published=False,
+            order=3,
+        )
+
+    def add_guess(self, question, guess=50):
+        return StatGuess.objects.create(
+            user=self.user,
+            kind=StatGuess.Kind.LIFE,
+            target_id=question.id,
+            guess=guess,
+            actual=question.actual_percent,
+        )
+
+    def test_counter_ignores_unpublished_questions(self):
+        self.add_guess(self.q1)
+        self.add_guess(self.q2)
+        self.add_guess(self.hidden)
+
+        context = get_spy_room_context(self.user)
+
+        self.assertEqual(context['total_questions'], 2)
+        self.assertEqual(context['answered_count'], 2)
+        self.assertTrue(context['all_answered'])
+        self.assertIsNone(context['next_q'])
+
+    def test_next_question_link_avoids_loop(self):
+        self.add_guess(self.q1)
+        self.client.login(username='spy', password='123')
+        url = reverse('stats:room') + f'?q={StatGuess.Kind.LIFE}:{self.q1.id}'
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context['next_q'].key,
+            f'{StatGuess.Kind.LIFE}:{self.q2.id}',
+        )
+        self.assertContains(
+            response,
+            f'?q={StatGuess.Kind.LIFE}:{self.q2.id}',
+        )
+
+    def test_summary_shown_when_all_questions_answered(self):
+        self.add_guess(self.q1)
+        self.add_guess(self.q2)
+        self.client.login(username='spy', password='123')
+        url = reverse('stats:room') + f'?q={StatGuess.Kind.LIFE}:{self.q2.id}'
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context['next_q'])
+        self.assertTrue(response.context['all_answered'])
+        self.assertContains(response, 'Все вопросы пройдены')
+        self.assertNotContains(response, 'Следующий вопрос')
+
+    def test_leaderboard_orders_by_exact_average_error(self):
+        lupin = User.objects.create_user(username='Люпен', password='123')
+        lestrade = User.objects.create_user(
+            username='Лестрейд',
+            password='123',
+        )
+        Friendship.objects.create(user=self.user, friend=lupin)
+        Friendship.objects.create(user=self.user, friend=lestrade)
+
+        actuals = [80, 70, 60, 50, 88]
+        questions = []
+        for idx, actual in enumerate(actuals, start=1):
+            questions.append(
+                StatQuestion.objects.create(
+                    title=f'Вопрос {idx}',
+                    prompt='Сколько процентов?',
+                    hint='Подсказка',
+                    actual_percent=actual,
+                    source='Источник',
+                    is_published=True,
+                    order=10 + idx,
+                ),
+            )
+
+        lupin_guesses = [60, 60, 52, 45]
+        lestrade_guesses = [60, 60, 52, 45, 77]
+
+        for question, guess in zip(questions, lupin_guesses):
+            StatGuess.objects.create(
+                user=lupin,
+                kind=StatGuess.Kind.LIFE,
+                target_id=question.id,
+                guess=guess,
+                actual=question.actual_percent,
+            )
+
+        for question, guess in zip(questions, lestrade_guesses):
+            StatGuess.objects.create(
+                user=lestrade,
+                kind=StatGuess.Kind.LIFE,
+                target_id=question.id,
+                guess=guess,
+                actual=question.actual_percent,
+            )
+
+        context = get_spy_room_context(self.user)
+        board = context['leaderboard']
+
+        self.assertEqual(board[0]['username'], 'Люпен')
+        self.assertEqual(board[1]['username'], 'Лестрейд')
+        self.assertAlmostEqual(board[0]['avg_error'], 10.75)
+        self.assertAlmostEqual(board[1]['avg_error'], 10.8)
+
+    def test_errors_use_saved_actual_from_guess(self):
+        StatGuess.objects.create(
+            user=self.user,
+            kind=StatGuess.Kind.LIFE,
+            target_id=self.q1.id,
+            guess=80,
+            actual=80,
+        )
+        self.q1.actual_percent = 85
+        self.q1.save()
+
+        key = f'{StatGuess.Kind.LIFE}:{self.q1.id}'
+        context = get_spy_room_context(self.user, selected_key=key)
+
+        self.assertEqual(context['my_avg_error'], 0)
+        self.assertEqual(context['current_q'].actual, 80)
+        self.assertEqual(context['leaderboard'][0]['avg_error'], 0)
+        self.assertEqual(context['question_results'][0]['diff'], 0)
