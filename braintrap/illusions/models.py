@@ -96,6 +96,8 @@ class IllusionAnswer(models.Model):
         on_delete=models.CASCADE,
         verbose_name='выбранный вариант',
     )
+    is_correct = models.BooleanField('верный ответ', default=False)
+    xp = models.PositiveSmallIntegerField('получено опыта', default=0)
 
     class Meta:
         verbose_name = 'ответ'

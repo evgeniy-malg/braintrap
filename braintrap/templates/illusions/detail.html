@@ -30,9 +30,9 @@
             {% endif %}
           </div>
         {% endfor %}
-        <div class="analysis {% if answer.option.is_correct %}analysis-success{% else %}analysis-fail{% endif %}">
+        <div class="analysis {% if answer.is_correct %}analysis-success{% else %}analysis-fail{% endif %}">
           <h2 class="analysis-heading">
-            {% if answer.option.is_correct %}Глаза не обманули{% else %}Глаза обманули{% endif %}
+            {% if answer.is_correct %}Глаза не обманули{% else %}Глаза обманули{% endif %}
           </h2>
           <p>{{ illusion.explanation|linebreaksbr }}</p>
         </div>

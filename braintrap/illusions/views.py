@@ -20,7 +20,7 @@ def illusion_list(request):
         answers = IllusionAnswer.objects.filter(user=request.user)
         for illusion_id, is_correct in answers.values_list(
             'illusion_id',
-            'option__is_correct',
+            'is_correct',
         ):
             if is_correct:
                 correct.add(illusion_id)
@@ -54,6 +54,8 @@ def illusion_detail(request, pk):
         answer = form.save(commit=False)
         answer.user = request.user
         answer.illusion = illusion
+        answer.is_correct = answer.option.is_correct
+        answer.xp = illusion.xp if answer.is_correct else 0
         try:
             answer.save()
         except IntegrityError:
