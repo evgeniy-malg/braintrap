@@ -31,10 +31,9 @@ def get_earned_xp(user):
     )
     interrogations_xp = sum(answer.points for answer in answers)
 
-    illusions_xp = IllusionAnswer.objects.filter(
-        user=user,
-        option__is_correct=True,
-    ).aggregate(total=Sum('illusion__xp'))['total']
+    illusions_xp = IllusionAnswer.objects.filter(user=user).aggregate(
+        total=Sum('xp'),
+    )['total']
 
     return cases_xp + interrogations_xp + (illusions_xp or 0)
 

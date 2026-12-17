@@ -95,6 +95,41 @@ class IllusionTests(TestCase):
         self.client.post(self.url, {'option': self.right.pk})
         self.assertEqual(get_earned_xp(self.user), 10)
 
+    def test_admin_edit_does_not_change_earned_xp(self):
+        self.client.force_login(self.user)
+        self.client.post(self.url, {'option': self.right.pk})
+
+        IllusionOption.objects.filter(pk=self.right.pk).update(
+            is_correct=False,
+        )
+        IllusionOption.objects.filter(pk=self.wrong.pk).update(
+            is_correct=True,
+        )
+        Illusion.objects.filter(pk=self.illusion.pk).update(xp=50)
+
+        self.assertEqual(get_earned_xp(self.user), 10)
+
+    def test_answers_are_read_only_in_admin(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='admin',
+            password='pass12345',
+        )
+        answer = IllusionAnswer.objects.create(
+            user=self.user,
+            illusion=self.illusion,
+            option=self.wrong,
+        )
+        self.client.force_login(admin_user)
+        url = reverse(
+            'admin:illusions_illusionanswer_change',
+            args=[answer.pk],
+        )
+        response = self.client.post(url, {'option': self.right.pk})
+
+        answer.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(answer.option, self.wrong)
+
     def test_parallel_answer_does_not_fail(self):
         self.client.force_login(self.user)
         with mock.patch(
