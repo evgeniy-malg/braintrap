@@ -23,6 +23,7 @@ class OptionFormSet(BaseInlineFormSet):
             if not form.instance.pk:
                 if form.has_changed():
                     raise ValidationError(message)
+
                 continue
 
             changed = set(form.changed_data)
