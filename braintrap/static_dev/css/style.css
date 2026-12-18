@@ -2374,7 +2374,7 @@ a.room-card:hover {
 }
 
 .room-summary {
-    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
     padding: 1.5rem;
     background-color: rgba(242, 201, 76, 0.08);
     border: 1.5px solid rgba(242, 201, 76, 0.45);
