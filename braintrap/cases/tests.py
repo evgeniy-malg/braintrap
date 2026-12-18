@@ -122,7 +122,7 @@ class ConfidenceTests(TestCase):
         with mock.patch.object(CaseDetailView, 'get_verdict', late_check):
             response = self.client.post(url, data)
 
-        self.assertRedirects(response, url)
+        self.assertRedirects(response, url + '#result')
         self.assertEqual(Verdict.objects.count(), 1)
 
     def test_score_without_confidences(self):

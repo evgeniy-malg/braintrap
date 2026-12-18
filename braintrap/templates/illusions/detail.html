@@ -13,7 +13,7 @@
       <img src="{{ illusion.big_image.url }}"
            alt="{{ illusion.title }}"
            class="illusion-image">
-      <p class="illusion-question">{{ illusion.question }}</p>
+      <p class="illusion-question" id="result">{{ illusion.question }}</p>
       {% if answer %}
         {% for option in illusion.options.all %}
           <div class="option-review">
@@ -30,12 +30,19 @@
             {% endif %}
           </div>
         {% endfor %}
-        <div class="analysis {% if answer.option.is_correct %}analysis-success{% else %}analysis-fail{% endif %}">
+        <div class="analysis {% if answer.is_correct %}analysis-success{% else %}analysis-fail{% endif %}">
           <h2 class="analysis-heading">
-            {% if answer.option.is_correct %}Глаза не обманули{% else %}Глаза обманули{% endif %}
+            {% if answer.is_correct %}Глаза не обманули{% else %}Глаза обманули{% endif %}
           </h2>
           <p>{{ illusion.explanation|linebreaksbr }}</p>
         </div>
+        {% url 'illusions:list' as list_url %}
+        {% if next_illusion %}
+          {% url 'illusions:detail' next_illusion.pk as next_url %}
+          {% include "includes/next_link.html" with next_url=next_url label="Следующая иллюзия" back_url=list_url back_label="← Все иллюзии" %}
+        {% else %}
+          {% include "includes/next_link.html" with done_text="Ты прошёл все иллюзии!" back_url=list_url back_label="← Все иллюзии" %}
+        {% endif %}
       {% elif user.is_authenticated %}
         <form method="post">
           {% csrf_token %}

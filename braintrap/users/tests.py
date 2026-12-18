@@ -7,11 +7,12 @@ from users.models import UserInvite
 
 __all__ = ('NextRedirectTests', 'SignupTests')
 
-PASSWORD = 'Detective-2026!'
-
 
 def __dir__():
     return __all__
+
+
+PASSWORD = 'Detective-2026!'
 
 
 def signup(client, next_url=''):

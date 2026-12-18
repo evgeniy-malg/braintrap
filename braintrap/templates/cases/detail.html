@@ -19,7 +19,7 @@
         {{ case.statement|linebreaksbr }}
       </blockquote>
       {% if verdict %}
-        <h2 class="section-title">Твоя уверенность</h2>
+        <h2 class="section-title" id="result">Твоя уверенность</h2>
         {% for confidence in verdict.confidences.all %}
           {% with option=confidence.option %}
             <div class="option-review">
@@ -75,6 +75,13 @@
             {% endfor %}
           </div>
         {% endif %}
+        {% url 'cases:list' as cases_url %}
+        {% if next_case %}
+          {% url 'cases:detail' next_case.pk as next_url %}
+          {% include "includes/next_link.html" with next_url=next_url label="Следующее дело" back_url=cases_url back_label="← Все дела" %}
+        {% else %}
+          {% include "includes/next_link.html" with done_text="Ты раскрыл все дела!" back_url=cases_url back_label="← Все дела" %}
+        {% endif %}
       {% elif user.is_authenticated %}
         <h2 class="section-title">Насколько ты уверен?</h2>
         <p class="section-hint">
@@ -99,7 +106,7 @@
           {% endfor %}
           <button type="submit" class="case-start" id="confidence-submit">Раскрыть дело →</button>
         </form>
-        <script src="{% static 'js/confidence.js' %}" defer></script>
+        <script src="{% static 'js/confidence.js' %}" type="module"></script>
       {% else %}
         <p class="section-hint"><a href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">Войди в аккаунт</a>, чтобы ответить на дело.</p>
       {% endif %}

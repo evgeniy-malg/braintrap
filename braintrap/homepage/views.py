@@ -7,6 +7,10 @@ from cases.models import Case, Verdict
 from stats.services import get_leaderboards_context
 
 
+def __dir__():
+    return __all__
+
+
 def home(request):
     cases = Case.objects.published().order_by('id')
     cases_count = cases.count()
@@ -29,7 +33,3 @@ def home(request):
         )
 
     return render(request, 'homepage/main.html', context)
-
-
-def __dir__():
-    return __all__

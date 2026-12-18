@@ -1,5 +1,6 @@
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from illusions.forms import AnswerForm
 from illusions.models import Illusion, IllusionAnswer
@@ -19,7 +20,7 @@ def illusion_list(request):
         answers = IllusionAnswer.objects.filter(user=request.user)
         for illusion_id, is_correct in answers.values_list(
             'illusion_id',
-            'option__is_correct',
+            'is_correct',
         ):
             if is_correct:
                 correct.add(illusion_id)
@@ -53,12 +54,25 @@ def illusion_detail(request, pk):
         answer = form.save(commit=False)
         answer.user = request.user
         answer.illusion = illusion
+        answer.is_correct = answer.option.is_correct
+        answer.xp = illusion.xp if answer.is_correct else 0
         try:
             answer.save()
         except IntegrityError:
             pass
 
-        return redirect('illusions:detail', pk=illusion.pk)
+        url = reverse('illusions:detail', args=[illusion.pk])
+        return redirect(f'{url}#result')
+
+    if answer:
+        illusions = (
+            Illusion.objects.filter(is_published=True)
+            .exclude(pk=illusion.pk)
+            .exclude(answers__user=request.user)
+        )
+        context['next_illusion'] = (
+            illusions.filter(pk__gt=illusion.pk).first() or illusions.first()
+        )
 
     context['answer'] = answer
     context['form'] = form

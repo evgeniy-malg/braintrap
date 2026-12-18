@@ -9,16 +9,17 @@ from shop.services import get_balance, get_look
 
 __all__ = ('shop',)
 
+
+def __dir__():
+    return __all__
+
+
 SECTIONS = (
     (ShopItem.Kind.FRAME, 'Рамки', 'Обрамление твоего аватара.'),
     (ShopItem.Kind.WINGS, 'Крылья', 'Раскрываются по бокам от аватара.'),
     (ShopItem.Kind.GLOW, 'Свечение', 'Сияние вокруг аватара и крыльев.'),
     (ShopItem.Kind.TITLE, 'Титулы', 'Подпись под твоим ником.'),
 )
-
-
-def __dir__():
-    return __all__
 
 
 def item_value(item):

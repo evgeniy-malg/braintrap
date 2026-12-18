@@ -18,6 +18,10 @@ from traps.models import Trap
 from users.models import UserInvite
 
 
+def __dir__():
+    return __all__
+
+
 @login_required
 def profile_view(request):
     user = request.user
@@ -65,6 +69,7 @@ def profile_view(request):
         'total_count': total_count,
         'accuracy': accuracy,
         'trap_stats': trap_stats,
+        'show_radar': len(trap_stats) >= 3,
         'invite_url': invite_url,
         **get_leaderboards_context(user, limit=10),
     }
@@ -105,12 +110,9 @@ def spy_room_view(request):
                 )
 
             return redirect(
-                f"{reverse('stats:room')}?q={kind}:{target_id_int}",
+                f"{reverse('stats:room')}?q={kind}:{target_id_int}#question",
             )
+
 
     context = get_spy_room_context(request.user, selected_key=selected_key)
     return render(request, 'stats/room.html', context)
-
-
-def __dir__():
-    return __all__

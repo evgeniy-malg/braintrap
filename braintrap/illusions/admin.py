@@ -44,5 +44,11 @@ class IllusionAdmin(admin.ModelAdmin):
 
 @admin.register(IllusionAnswer)
 class IllusionAnswerAdmin(admin.ModelAdmin):
-    list_display = ('user', 'illusion', 'option')
+    list_display = ('user', 'illusion', 'option', 'is_correct', 'xp')
     list_select_related = ('user', 'illusion', 'option')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

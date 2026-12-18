@@ -7,6 +7,7 @@ from interrogations.models import (
     Interrogation,
     Step,
     StepAnswer,
+    StepAttempt,
     StepOption,
     Suspect,
 )
@@ -72,6 +73,25 @@ class StepAdmin(admin.ModelAdmin):
     inlines = (StepOptionInline,)
 
 
+class StepAttemptInline(admin.TabularInline):
+    model = StepAttempt
+    extra = 0
+    can_delete = False
+    readonly_fields = ('option',)
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(StepAnswer)
 class StepAnswerAdmin(admin.ModelAdmin):
     list_display = ('user', 'step', 'attempts', 'is_solved', 'points')
+    inlines = (StepAttemptInline,)
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related('user', 'step__interrogation')
+            .prefetch_related('tries__option')
+        )

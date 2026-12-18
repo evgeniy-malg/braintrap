@@ -5,6 +5,10 @@ from stats.models import StatGuess, StatQuestion
 __all__ = ()
 
 
+def __dir__():
+    return __all__
+
+
 @admin.register(StatQuestion)
 class StatQuestionAdmin(admin.ModelAdmin):
     list_display = (
@@ -31,7 +35,3 @@ class StatGuessAdmin(admin.ModelAdmin):
     )
     list_filter = ('kind',)
     search_fields = ('user__username',)
-
-
-def __dir__():
-    return __all__

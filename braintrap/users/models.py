@@ -6,6 +6,10 @@ from django.conf import settings
 from django.db import models
 
 
+def __dir__():
+    return __all__
+
+
 def generate_invite_code():
     return secrets.token_urlsafe(8)
 
@@ -63,7 +67,3 @@ class Friendship(models.Model):
 
     def __str__(self):
         return f'{self.user} -> {self.friend}'
-
-
-def __dir__():
-    return __all__

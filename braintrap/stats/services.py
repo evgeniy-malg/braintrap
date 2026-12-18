@@ -10,9 +10,15 @@ from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Q
 
 from cases.models import Verdict
+from shop.services import get_looks
 from stats.models import StatGuess, StatQuestion
-from stats.schemas import Guess, Question, players_adapter
+from stats.schemas import Guess, players_adapter, Question
 from users.models import Friendship
+
+
+def __dir__():
+    return __all__
+
 
 User = get_user_model()
 
@@ -100,6 +106,7 @@ def build_board(players, current_user, category, limit):
         rows.append(
             {
                 'place': place,
+                'user_id': player.user_id,
                 'username': player.username,
                 'solved_count': player.solved_count,
                 'total_verdicts': player.total_verdicts,
@@ -134,6 +141,22 @@ def get_leaderboards_context(user, limit=10):
             category: build_board(players, user, category, limit)
             for category in SORT_KEYS
         }
+
+    rows = [
+        row
+        for board in boards.values()
+        for category_rows in board.values()
+        for row in category_rows
+    ]
+    looks = get_looks(
+        {row['user_id'] for row in rows}
+        | {friend.id for friend in friends_list},
+    )
+    for row in rows:
+        row['look'] = looks[row['user_id']]
+
+    for friend in friends_list:
+        friend.look = looks[friend.id]
 
     return {
         'leaderboards': boards,
@@ -262,7 +285,3 @@ def get_spy_room_context(current_user, selected_key=None):
         'total_questions': total_questions,
         'my_avg_error': my_avg_error,
     }
-
-
-def __dir__():
-    return __all__

@@ -23,6 +23,24 @@ if (widget && dataEl) {
         return `${percent(row.confidence)}%`;
     };
 
+    const {avatarUrl, wingUrl, crownUrl} = widget.dataset;
+
+    const avatar = (look) => {
+        const wings = look.wings
+            ? `<img src="${wingUrl}" alt="" class="wing wing-left ${look.wings}">
+               <img src="${wingUrl}" alt="" class="wing wing-right ${look.wings}">`
+            : '';
+        const crown = look.frame === 'frame-legend'
+            ? `<img src="${crownUrl}" alt="" class="crown">`
+            : '';
+        return `
+            <span class="avatar-wrap avatar-xs ${look.glow}">
+                ${wings}
+                <span class="avatar ${look.frame}"><img src="${avatarUrl}" alt=""></span>
+                ${crown}
+            </span>`;
+    };
+
     const placeBadge = (place) => {
         const medal = place <= 3 ? ` place-${place}` : '';
         return `<span class="place-badge${medal}">${place}</span>`;
@@ -51,9 +69,13 @@ if (widget && dataEl) {
             <div class="profile-trap-row leader-row${row.is_me ? ' is-me' : ''}">
                 <div class="leader-name">
                     ${placeBadge(row.place)}
-                    <span class="fw-semibold">${row.username}${row.is_me ? ' <span class="me-badge">Вы</span>' : ''}</span>
+                    ${avatar(row.look)}
+                    <span class="fw-semibold">
+                        ${row.username}${row.is_me ? ' <span class="me-badge">Вы</span>' : ''}
+                        ${row.look.title ? `<span class="friend-title">«${row.look.title}»</span>` : ''}
+                    </span>
                 </div>
-                <div class="fw-bold flex-shrink-0 ms-2">${formatMetric(row)}</div>
+                <div class="fw-bold flex-shrink-0 ms-auto">${formatMetric(row)}</div>
             </div>`).join('');
     };
 

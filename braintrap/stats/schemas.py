@@ -11,6 +11,10 @@ from pydantic import BaseModel, computed_field, ConfigDict, Field, TypeAdapter
 from stats.models import StatGuess
 
 
+def __dir__():
+    return __all__
+
+
 class TrapStat(BaseModel):
     model_config = ConfigDict(strict=True, extra='forbid')
 
@@ -81,7 +85,3 @@ class Question(BaseModel):
 
 
 players_adapter = TypeAdapter(list[PlayerStats])
-
-
-def __dir__():
-    return __all__
