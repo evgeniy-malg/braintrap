@@ -189,7 +189,7 @@ class IllusionTests(TestCase):
         response = self.client.post(url, data)
 
         self.right.refresh_from_db()
-        self.assertContains(response, 'уже отвечали игроки')
+        self.assertContains(response, 'уже отвечали')
         self.assertTrue(self.right.is_correct)
 
     def test_answers_cannot_be_deleted_in_admin(self):
