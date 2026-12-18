@@ -113,6 +113,5 @@ def spy_room_view(request):
                 f"{reverse('stats:room')}?q={kind}:{target_id_int}#question",
             )
 
-
     context = get_spy_room_context(request.user, selected_key=selected_key)
     return render(request, 'stats/room.html', context)
