@@ -6,7 +6,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from cases.models import Confidence, Verdict
-from stats.models import StatGuess
+from stats.models import StatGuess, StatQuestion
 from stats.schemas import TrapStat
 from stats.services import (
     get_leaderboards_context,
@@ -86,34 +86,32 @@ def spy_room_view(request):
         target_id = request.POST.get('target_id')
         raw_guess = request.POST.get('guess', '50')
 
-        allowed_kinds = {
-            StatGuess.Kind.LIFE,
-            StatGuess.Kind.CASE_SOLVED,
-            StatGuess.Kind.TRAP_CAUGHT,
-        }
+        if kind == StatGuess.Kind.LIFE and target_id and target_id.isdigit():
+            target_id_int = int(target_id)
+            question = StatQuestion.objects.filter(
+                id=target_id_int,
+                is_published=True,
+            ).first()
 
-        if kind in allowed_kinds and target_id and target_id.isdigit():
-            try:
-                guess_val = max(0, min(100, int(raw_guess)))
-            except ValueError:
-                guess_val = 50
+            if question is not None:
+                try:
+                    guess_val = max(0, min(100, int(raw_guess)))
+                except ValueError:
+                    guess_val = 50
 
-            key = f'{kind}:{target_id}'
-            temp_ctx = get_spy_room_context(request.user, selected_key=key)
-            q_obj = temp_ctx['current_q']
-
-            if q_obj and q_obj.key == key:
                 StatGuess.objects.get_or_create(
                     user=request.user,
                     kind=kind,
-                    target_id=int(target_id),
+                    target_id=target_id_int,
                     defaults={
                         'guess': guess_val,
-                        'actual': q_obj.actual,
+                        'actual': question.actual_percent,
                     },
                 )
 
-            return redirect(f"{reverse('stats:room')}?q={key}#question")
+            return redirect(
+                f"{reverse('stats:room')}?q={kind}:{target_id_int}#question",
+            )
 
     context = get_spy_room_context(request.user, selected_key=selected_key)
     return render(request, 'stats/room.html', context)
