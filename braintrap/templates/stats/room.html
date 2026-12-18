@@ -93,6 +93,22 @@
                   <div class="small text-secondary text-center mt-4">Источник: {{ current_q.source }}</div>
                 {% endif %}
               </div>
+              {% if next_q %}
+                <div class="room-next mb-4">
+                  <a href="{% url 'stats:room' %}?q={{ next_q.key }}#question"
+                     class="case-start">Следующий вопрос →</a>
+                </div>
+              {% else %}
+                <div class="room-summary">
+                  <p class="room-summary-title">Все вопросы пройдены!</p>
+                  <p class="text-secondary mb-0">
+                    Ты ответил на {{ answered_count }} из {{ total_questions }} вопросов.
+                    {% if my_avg_error is not None %}
+                      Средняя ошибка: <strong class="room-summary-error">±{{ my_avg_error|floatformat:2 }}%</strong>
+                    {% endif %}
+                  </p>
+                </div>
+              {% endif %}
               <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">
                 Как ответили игроки ({{ question_results|length }})
               </h3>
@@ -121,22 +137,6 @@
                   </div>
                 {% endfor %}
               </div>
-              {% if next_q %}
-                <div class="room-next mt-4">
-                  <a href="{% url 'stats:room' %}?q={{ next_q.key }}#question"
-                     class="case-start">Следующий вопрос →</a>
-                </div>
-              {% else %}
-                <div class="room-summary">
-                  <p class="room-summary-title">Все вопросы пройдены!</p>
-                  <p class="text-secondary mb-0">
-                    Ты ответил на {{ answered_count }} из {{ total_questions }} вопросов.
-                    {% if my_avg_error is not None %}
-                      Средняя ошибка: <strong class="room-summary-error">±{{ my_avg_error|floatformat:2 }}%</strong>
-                    {% endif %}
-                  </p>
-                </div>
-              {% endif %}
             {% endif %}
           </div>
         {% else %}
