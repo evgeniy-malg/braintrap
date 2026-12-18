@@ -7,7 +7,11 @@
       <a href="{% url 'illusions:list' %}" class="back-link">← Все иллюзии</a>
       <div class="case-header">
         <div class="case-number">Иллюзия №{{ illusion.id|stringformat:"03d" }}</div>
-        <div class="case-category">+{{ illusion.xp }} XP за верный ответ</div>
+        {% if answer %}
+          <div class="case-category">Начислено: +{{ answer.xp }} XP</div>
+        {% else %}
+          <div class="case-category">+{{ illusion.xp }} XP за верный ответ</div>
+        {% endif %}
       </div>
       <h1 class="case-sheet-title">{{ illusion.title }}</h1>
       <img src="{{ illusion.big_image.url }}"

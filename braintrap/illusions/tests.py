@@ -130,6 +130,88 @@ class IllusionTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(answer.option, self.wrong)
 
+    def test_result_shows_saved_xp(self):
+        self.client.force_login(self.user)
+        self.client.post(self.url, {'option': self.right.pk})
+        Illusion.objects.filter(pk=self.illusion.pk).update(xp=50)
+
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Начислено: +10 XP')
+        self.assertNotContains(response, '+50 XP')
+
+    def test_correct_option_locked_after_answer(self):
+        third = IllusionOption.objects.create(
+            illusion=self.illusion,
+            letter='C',
+            text='Нижний',
+        )
+        IllusionAnswer.objects.create(
+            user=self.user,
+            illusion=self.illusion,
+            option=self.right,
+            is_correct=True,
+            xp=10,
+        )
+        admin_user = get_user_model().objects.create_superuser(
+            username='admin',
+            password='pass12345',
+        )
+        self.client.force_login(admin_user)
+        data = {
+            'title': self.illusion.title,
+            'question': self.illusion.question,
+            'explanation': self.illusion.explanation,
+            'xp': 10,
+            'is_published': 'on',
+            'options-TOTAL_FORMS': 3,
+            'options-INITIAL_FORMS': 3,
+            'options-MIN_NUM_FORMS': 0,
+            'options-MAX_NUM_FORMS': 3,
+        }
+        options = (
+            (self.right, False),
+            (self.wrong, True),
+            (third, False),
+        )
+        for number, (option, is_correct) in enumerate(options):
+            prefix = f'options-{number}-'
+            data[prefix + 'id'] = option.pk
+            data[prefix + 'illusion'] = self.illusion.pk
+            data[prefix + 'letter'] = option.letter
+            data[prefix + 'text'] = option.text
+            if is_correct:
+                data[prefix + 'is_correct'] = 'on'
+
+        url = reverse(
+            'admin:illusions_illusion_change',
+            args=[self.illusion.pk],
+        )
+        response = self.client.post(url, data)
+
+        self.right.refresh_from_db()
+        self.assertContains(response, 'уже отвечали игроки')
+        self.assertTrue(self.right.is_correct)
+
+    def test_answers_cannot_be_deleted_in_admin(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='admin',
+            password='pass12345',
+        )
+        answer = IllusionAnswer.objects.create(
+            user=self.user,
+            illusion=self.illusion,
+            option=self.wrong,
+        )
+        self.client.force_login(admin_user)
+        url = reverse(
+            'admin:illusions_illusionanswer_delete',
+            args=[answer.pk],
+        )
+        response = self.client.post(url, {'post': 'yes'})
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(IllusionAnswer.objects.filter(pk=answer.pk).exists())
+
     def test_parallel_answer_does_not_fail(self):
         self.client.force_login(self.user)
         with mock.patch(
