@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Секретный этаж{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <section class="hero">
+      <div class="hero-text">
+        <h1 class="page-title">Секретный этаж</h1>
+        <p class="page-subtitle">Здесь проверяют не знания, а то, как ты думаешь.</p>
+      </div>
+      <div class="hero-image">
+        <img src="{% static 'images/lab-hero.jpg' %}"
+             alt="Секретный этаж детектива">
+      </div>
+    </section>
+    <div class="rooms">
+      <a href="{% url 'illusions:list' %}" class="room-card">
+        <div class="room-head">
+          <img src="{% static 'images/illusion-eye.png' %}"
+               alt="Комната иллюзий"
+               class="room-image">
+          <h2 class="room-title">
+            Комната
+            <br>
+            иллюзий
+          </h2>
+        </div>
+        <p class="room-text">Глаза тоже врут. Посмотри на картинку и реши, чему верить: тому, что видишь, или тому, что есть на самом деле.</p>
+        <span class="feature-link">Войти →</span>
+      </a>
+      <a href="{% url 'interrogations:list' %}" class="room-card">
+        <div class="room-head">
+          <img src="{% static 'images/interrogation-room.png' %}"
+               alt="Комната допроса"
+               class="room-image">
+          <h2 class="room-title">
+            Комната
+            <br>
+            допроса
+          </h2>
+        </div>
+        <p class="room-text">Три подозреваемых, улики и показания. Найди противоречия и не обвиняй никого без доказательств.</p>
+        <span class="feature-link">Войти →</span>
+      </a>
+      <a href="{% url 'stats:room' %}" class="room-card room-wide">
+        <div class="room-head">
+          <img src="{% static 'images/stats-room.png' %}"
+               alt="Комната интуиции"
+               class="room-image">
+          <h2 class="room-title">
+            Комната
+            <br>
+            интуиции
+          </h2>
+        </div>
+        <p class="room-text">Как думаешь, сколько людей верят, что молния не бьёт дважды в одно место? Угадай процент и сравни точность с друзьями.</p>
+        <span class="feature-link">Войти →</span>
+      </a>
+    </div>
+  </div>
+{% endblock %}

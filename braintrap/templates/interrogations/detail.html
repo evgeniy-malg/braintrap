@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ interrogation.title }}{% endblock %}
+{% block content %}
+  <div class="case-sheet">
+    <div class="case-sheet-inner">
+      <a href="{% url 'interrogations:list' %}" class="back-link">← Все допросы</a>
+      <div class="case-header">
+        <div class="case-number">Допрос №{{ interrogation.id|stringformat:"03d" }}</div>
+        <span class="difficulty difficulty-{{ interrogation.difficulty }}">
+          Сложность: {{ interrogation.get_difficulty_display }}
+        </span>
+      </div>
+      <h1 class="case-sheet-title">{{ interrogation.title }}</h1>
+      <blockquote class="case-quote">
+        {{ interrogation.story|linebreaksbr }}
+      </blockquote>
+      <h2 class="section-title">
+        <i data-lucide="users"></i>
+        Подозреваемые
+      </h2>
+      <div class="suspects">
+        {% for suspect in interrogation.suspects.all %}
+          <div class="suspect-card">
+            <div class="suspect-head">
+              <span class="suspect-avatar">{{ suspect.name|first }}</span>
+              <div>
+                <h3 class="suspect-name">{{ suspect.name }}</h3>
+                <p class="suspect-role">{{ suspect.role }}</p>
+              </div>
+            </div>
+            {% for line in suspect.testimony.splitlines %}
+              {% if line %}
+                <p class="dialog-line {% if line|slice:':9' == 'Детектив:' %}dialog-detective{% endif %}">{{ line }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <h2 class="section-title">
+        <i data-lucide="pin"></i>
+        Улики
+      </h2>
+      <ul class="evidence-list">
+        {% for item in interrogation.evidence.all %}
+          <li class="evidence-item">
+            <i data-lucide="pin"></i>
+            {{ item.text }}
+          </li>
+        {% endfor %}
+      </ul>
+      <h2 class="section-title">
+        <i data-lucide="search"></i>
+        Расследование
+      </h2>
+      {% if user.is_authenticated %}
+        {% for row in rows %}
+          {% with step=row.step answer=row.answer %}
+            {% if row.state == "done" %}
+              <div class="step-card" id="step-{{ step.number }}">
+                <div class="step-head">
+                  <span class="step-number">{{ step.number }}</span>
+                  <h3 class="step-question">{{ step.question }}</h3>
+                  <span class="step-points">+{{ answer.points }}</span>
+                </div>
+                {% if answer.is_solved and answer.attempts == 1 %}
+                  <p class="step-result step-result-ok">Верно с первой попытки</p>
+                {% elif answer.is_solved %}
+                  <p class="step-result step-result-ok">Верно со второй попытки</p>
+                {% else %}
+                  <p class="step-result step-result-fail">Не удалось. Вот верный ответ:</p>
+                {% endif %}
+                {% for option in step.options.all %}
+                  {% if option.is_correct %}
+                    <p class="step-answer">✓ {{ option.text }}</p>
+                  {% endif %}
+                {% endfor %}
+                <p class="step-explanation">{{ step.explanation|linebreaksbr }}</p>
+              </div>
+            {% elif row.state == "current" %}
+              <div class="step-card step-current" id="step-{{ step.number }}">
+                <div class="step-head">
+                  <span class="step-number">{{ step.number }}</span>
+                  <h3 class="step-question">{{ step.question }}</h3>
+                </div>
+                {% if answer.attempts == 1 %}
+                  <div class="step-hint">
+                    <i data-lucide="lightbulb"></i>
+                    <span>Не то. Подсказка: {{ step.hint }}</span>
+                  </div>
+                {% endif %}
+                <form method="post">
+                  {% csrf_token %}
+                  {% for option in step.options.all %}
+                    <label class="option-choice {% if option.id in crossed %}option-crossed{% endif %}">
+                      <input type="radio"
+                             name="option"
+                             value="{{ option.id }}"
+                             required
+                             {% if option.id in crossed %}disabled{% endif %}>
+                      <span>{{ option.text }}</span>
+                    </label>
+                  {% endfor %}
+                  <button type="submit" class="case-start">Ответить →</button>
+                </form>
+              </div>
+            {% else %}
+              <div class="step-card step-locked">
+                <div class="step-head">
+                  <span class="step-number">{{ step.number }}</span>
+                  <h3 class="step-question">Откроется после предыдущего шага</h3>
+                  <i data-lucide="lock"></i>
+                </div>
+              </div>
+            {% endif %}
+          {% endwith %}
+        {% endfor %}
+        {% if is_finished %}
+          <div class="analysis analysis-success">
+            <h2 class="analysis-heading">Дело закрыто</h2>
+            <p class="analysis-subheading">Итог: {{ total_points }} из {{ max_points }} очков</p>
+            <p>{{ interrogation.conclusion|linebreaksbr }}</p>
+          </div>
+          {% url 'interrogations:list' as list_url %}
+          {% if next_interrogation %}
+            {% url 'interrogations:detail' next_interrogation.pk as next_url %}
+            {% include "includes/next_link.html" with next_url=next_url label="Следующий допрос" back_url=list_url back_label="← Все допросы" %}
+          {% else %}
+            {% include "includes/next_link.html" with done_text="Ты закрыл все допросы!" back_url=list_url back_label="← Все допросы" %}
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <p class="section-hint">
+          <a href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">Войди в аккаунт</a>, чтобы начать расследование.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

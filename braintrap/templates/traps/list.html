@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Ловушки{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1 class="page-title">
+          Ловушки
+          <i data-lucide="shield-alert" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Думай глубже. Замечай больше. Не попадайся.</p>
+      </div>
+      {% include "includes/ad.html" %}
+    </div>
+    <div class="traps">
+      {% for trap in traps %}
+        <details class="trap-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+          <summary class="trap-name">
+            {% if trap.icon %}
+              <i data-lucide="{{ trap.icon }}" class="trap-icon"></i>
+            {% endif %}
+            {{ trap.name }}
+            <i data-lucide="chevron-down" class="trap-arrow"></i>
+          </summary>
+          <p class="trap-description">{{ trap.description }}</p>
+        </details>
+      {% empty %}
+        <p class="page-subtitle">Здесь пока ничего нет.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

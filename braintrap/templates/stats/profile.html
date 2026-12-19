@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Профиль — {{ callsign }}{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <h1 class="page-title mb-0">
+        Личное дело: <span class="logo-accent">{{ callsign }}</span>
+      </h1>
+    </div>
+    <div class="features mb-4">
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <div class="profile-stat-value">{{ total_count }}</div>
+        <div class="feature-title">Решено дел</div>
+        <div class="feature-text mb-0">Всего вынесено вердиктов</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <div class="profile-stat-value">{{ solved_count }}</div>
+        <div class="feature-title">Раскрыто верно</div>
+        <div class="feature-text mb-0">Безошибочные расследования</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <div class="profile-stat-value">{{ accuracy }}%</div>
+        <div class="feature-title">Точность</div>
+        <div class="feature-text mb-0">Доля верных вердиктов</div>
+      </div>
+      <div class="profile-stat-card">
+        <svg class="feature-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+        <div class="profile-stat-value">{{ rank }}</div>
+        <div class="feature-title">Звание</div>
+        <div class="feature-text mb-0">Текущий ранг детектива</div>
+      </div>
+    </div>
+    <div class="profile-panel">
+      <h2 class="section-title mb-1">Устойчивость к ловушкам</h2>
+      <p class="feature-text mb-4">Показывает, насколько успешно вы распознаёте когнитивные искажения в делах</p>
+      <div class="row g-4 align-items-center">
+        {% if show_radar %}
+          <div class="col-12 col-lg-7">
+            <svg id="radarChart" viewBox="0 0 760 620" class="w-100 h-auto">
+            </svg>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <p class="feature-text mb-0">Паутина появится, когда в игре будет хотя бы три ловушки.</p>
+          </div>
+        {% endif %}
+        <div class="col-12 {% if show_radar %}col-lg-5{% endif %}">
+          <div class="d-flex flex-column gap-2">
+            {% for trap in trap_stats %}
+              <div class="profile-trap-row">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-semibold">{{ trap.name }}</span>
+                  <span class="fw-bold trap-percent">{{ trap.resistance }}%</span>
+                </div>
+                <div class="progress trap-progress mb-1">
+                  <div class="progress-bar"
+                       role="progressbar"
+                       style="width: {{ trap.resistance }}%"
+                       aria-valuenow="{{ trap.resistance }}"
+                       aria-valuemin="0"
+                       aria-valuemax="100"></div>
+                </div>
+                <div class="small trap-note">
+                  Ставил на неё в среднем {{ trap.pull }}% · встречалась {{ trap.shown }} раз
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if show_radar %}
+      {{ trap_stats|json_script:"trap-stats-data" }}
+      <script src="{% static 'js/radar.js' %}" type="module"></script>
+    {% endif %}
+    {% include "includes/leaderboard.html" %}
+    <!-- Друзья и инвайт-ссылка -->
+    <div class="profile-panel mt-4">
+      <h2 class="section-title mb-1">Друзья и приглашение</h2>
+      <p class="text-secondary mb-3">
+        Отправь ссылку другу — после перехода вы автоматически появитесь друг у друга в
+        рейтинге
+      </p>
+      <div class="invite-row mb-3">
+        <input type="text"
+               id="invite-link-input"
+               class="invite-input"
+               value="{{ invite_url }}"
+               readonly>
+        <button type="button" class="case-start border-0" data-copy-invite>Скопировать ссылку</button>
+      </div>
+      {% if friends_list %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for friend in friends_list %}
+            <span class="friend-card">
+              {% include "includes/avatar.html" with look=friend.look size="xs" %}
+              <span class="friend-name">
+                {{ friend.username }}
+                {% if friend.look.title %}<span class="friend-title">«{{ friend.look.title }}»</span>{% endif %}
+              </span>
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">Пока никого нет. Поделись ссылкой выше, чтобы начать гонку с друзьями!</p>
+      {% endif %}
+    </div>
+  </div>
+  <script src="{% static 'js/invite.js' %}" type="module"></script>
+{% endblock %}

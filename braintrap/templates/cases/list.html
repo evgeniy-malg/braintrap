@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Дела{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1 class="page-title">
+          Дела
+          <i data-lucide="folder-open" class="title-icon"></i>
+        </h1>
+        <p class="page-subtitle">Выбери дело. Найди ловушку. Не дай себя обмануть.</p>
+      </div>
+      {% include "includes/ad.html" %}
+    </div>
+    <div class="categories">
+      <a href="{% url 'cases:list' %}"
+         class="category-pill {% if not current %}active{% endif %}">
+        <i data-lucide="layout-grid" class="category-icon"></i>
+        <span class="category-name">Все дела</span>
+      </a>
+      {% for category in categories %}
+        <a href="?category={{ category.id }}"
+           class="category-pill {% if category.id == current %}active{% endif %}"
+           title="{{ category.description }}">
+          <i data-lucide="{{ category.icon }}" class="category-icon"></i>
+          <span class="category-name">{{ category.name }}</span>
+        </a>
+      {% endfor %}
+      {% if user.is_authenticated %}
+        <button type="button" class="category-pill" data-unsolved-toggle>
+          <i data-lucide="eye-off" class="category-icon"></i>
+          <span class="category-name">Только нераскрытые</span>
+        </button>
+      {% endif %}
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+         data-unsolved-list>
+      {% for case in cases %}
+        <div class="col"
+             {% if case.id in correct or case.id in wrong %}data-solved{% endif %}>
+          <div class="case-card"
+               style="animation-delay: {% widthratio forloop.counter0 1 80 %}ms">
+            <div class="case-header">
+              <div class="case-number">Дело №{{ case.id|stringformat:"03d" }}</div>
+              <i data-lucide="{% cycle 'search' 'fingerprint' 'brain' 'eye' 'file-search' 'puzzle' 'scan-eye' 'lightbulb' 'target' %}"
+                 class="case-icon"></i>
+            </div>
+            <a href="{% url 'cases:detail' case.pk %}"
+               class="card-cover"
+               tabindex="-1"
+               aria-hidden="true"></a>
+            <h2 class="case-title">{{ case.title }}</h2>
+            <p class="case-statement">{{ case.statement|truncatewords:20 }}</p>
+            <div class="case-footer">
+              {% if case.category %}
+                <span class="case-category">
+                  <i data-lucide="{{ case.category.icon }}" class="case-category-icon"></i>
+                  {{ case.category.name }}
+                </span>
+              {% endif %}
+              {% if case.id in correct %}
+                <a href="{% url 'cases:detail' case.pk %}"
+                   class="case-stamp-link"
+                   title="Посмотреть разбор">
+                  <img src="{% static 'images/stamp-verified.png' %}"
+                       alt="Раскрыто верно"
+                       class="case-stamp">
+                </a>
+              {% elif case.id in wrong %}
+                <a href="{% url 'cases:detail' case.pk %}"
+                   class="case-stamp-link"
+                   title="Посмотреть разбор">
+                  <img src="{% static 'images/stamp-false.png' %}"
+                       alt="Раскрыто неверно"
+                       class="case-stamp">
+                </a>
+              {% else %}
+                <a href="{% url 'cases:detail' case.pk %}" class="case-start">Раскрыть →</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="page-subtitle">В этой категории пока нет дел.</p>
+      {% endfor %}
+    </div>
+    <p class="page-subtitle all-solved" hidden>Все дела здесь уже раскрыты.</p>
+  </div>
+  <script src="{% static 'js/unsolved-filter.js' %}" type="module"></script>
+{% endblock %}

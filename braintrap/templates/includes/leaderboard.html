@@ -1,0 +1,77 @@
+{% load static %}
+<div class="profile-panel mt-4"
+     id="leaderboard-widget"
+     data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+     data-login-url="{% url 'users:login' %}"
+     data-avatar-url="{% static 'images/avatar-detective.png' %}"
+     data-wing-url="{% static 'images/wing.png' %}"
+     data-crown-url="{% static 'images/crown.png' %}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h2 class="section-title mb-1">Рейтинг детективов</h2>
+      <p class="text-secondary mb-0">Соревнуйся со всеми или в кругу друзей</p>
+    </div>
+    <div class="d-flex gap-2" role="group" aria-label="Режим рейтинга">
+      <button type="button"
+              class="category-pill active lb-scope-btn"
+              data-scope="global">Общий</button>
+      <button type="button" class="category-pill lb-scope-btn" data-scope="friends">
+        Друзья{% if user.is_authenticated %} ({{ friends_list|length }}){% endif %}
+      </button>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-4"
+       role="group"
+       aria-label="Категория рейтинга">
+    <button type="button"
+            class="category-pill active lb-cat-btn"
+            data-cat="accuracy">
+      <svg width="18"
+           height="18"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <circle cx="12" cy="12" r="6"></circle>
+        <circle cx="12" cy="12" r="2"></circle>
+      </svg>
+      <span>Самый точный</span>
+    </button>
+    <button type="button" class="category-pill lb-cat-btn" data-cat="solved">
+      <svg width="18"
+           height="18"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z">
+        </path>
+      </svg>
+      <span>Больше всего дел</span>
+    </button>
+    <button type="button" class="category-pill lb-cat-btn" data-cat="confidence">
+      <svg width="18"
+           height="18"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span>Самый уверенный</span>
+    </button>
+  </div>
+  <div id="leaderboard-body"></div>
+</div>
+{{ leaderboards|json_script:"leaderboards-data" }}
+<script src="{% static 'js/leaderboard.js' %}" type="module"></script>

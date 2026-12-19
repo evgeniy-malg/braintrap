@@ -59,7 +59,6 @@ coverage.xml
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-media/
 send_mail/
 staticfiles/
 
@@ -101,3 +100,4 @@ Thumbs.db
 
 # collectstatic
 braintrap/static/
+/braintrap/media/cache/

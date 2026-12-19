@@ -1,0 +1,17 @@
+{% load static %}
+<span class="avatar-wrap avatar-{{ size }} {{ look.glow }}">
+  {% if look.wings %}
+    <img src="{% static 'images/wing.png' %}"
+         alt=""
+         class="wing wing-left {{ look.wings }}">
+    <img src="{% static 'images/wing.png' %}"
+         alt=""
+         class="wing wing-right {{ look.wings }}">
+  {% endif %}
+  <span class="avatar {{ look.frame }}">
+    <img src="{% static 'images/avatar-detective.png' %}" alt="">
+  </span>
+  {% if look.frame == "frame-legend" %}
+    <img src="{% static 'images/crown.png' %}" alt="" class="crown">
+  {% endif %}
+</span>
