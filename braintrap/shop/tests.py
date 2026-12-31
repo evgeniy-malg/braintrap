@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from shop.models import Purchase, ShopItem
+from shop.views import Action
 
 __all__ = ('ShopTests',)
 
@@ -32,11 +33,14 @@ class ShopTests(TestCase):
     def setUp(self):
         self.client.force_login(self.user)
 
-    def buy(self):
+    def send(self, action):
         return self.client.post(
             self.url,
-            {'item': self.item.pk, 'action': 'buy'},
+            {'item': self.item.pk, 'action': action},
         )
+
+    def buy(self):
+        return self.send(Action.BUY)
 
     def test_buy_creates_purchase_with_price(self, balance):
         self.assertRedirects(self.buy(), self.url)
@@ -53,6 +57,25 @@ class ShopTests(TestCase):
         balance.return_value = 10
         self.buy()
         self.assertFalse(Purchase.objects.filter(user=self.user).exists())
+
+    def test_equip_and_unequip(self, balance):
+        self.buy()
+        purchase = Purchase.objects.get(user=self.user, item=self.item)
+        for action, expected in (
+            (Action.UNEQUIP, False),
+            (Action.EQUIP, True),
+            ('unknown', True),
+        ):
+            self.send(action)
+            purchase.refresh_from_db()
+            self.assertEqual(purchase.is_equipped, expected)
+
+    def test_buttons_use_actions(self, balance):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'value="buy"')
+        self.buy()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'value="unequip"')
 
     def test_parallel_buy_does_not_fail(self, balance):
         with mock.patch(

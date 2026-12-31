@@ -31,15 +31,19 @@ class EvidenceInline(admin.TabularInline):
 
 class StepInline(admin.TabularInline):
     model = Step
-    fields = ('number', 'question')
+    fields = (Step.number.field.name, Step.question.field.name)
     extra = 0
     show_change_link = True
 
 
 @admin.register(Interrogation)
 class InterrogationAdmin(admin.ModelAdmin):
-    list_display = ('title', 'difficulty', 'is_published')
-    list_editable = ('is_published',)
+    list_display = (
+        Interrogation.title.field.name,
+        Interrogation.difficulty.field.name,
+        Interrogation.is_published.field.name,
+    )
+    list_editable = (Interrogation.is_published.field.name,)
     inlines = (SuspectInline, EvidenceInline, StepInline)
 
 
@@ -55,7 +59,8 @@ class StepOptionFormSet(BaseInlineFormSet):
         if len(options) < 2:
             raise ValidationError('Нужно хотя бы 2 варианта.')
 
-        correct = [option for option in options if option['is_correct']]
+        is_correct = StepOption.is_correct.field.name
+        correct = [option for option in options if option[is_correct]]
         if len(correct) != 1:
             raise ValidationError('Верный вариант должен быть ровно один.')
 
@@ -68,8 +73,12 @@ class StepOptionInline(admin.TabularInline):
 
 @admin.register(Step)
 class StepAdmin(admin.ModelAdmin):
-    list_display = ('interrogation', 'number', 'question')
-    list_filter = ('interrogation',)
+    list_display = (
+        Step.interrogation.field.name,
+        Step.number.field.name,
+        Step.question.field.name,
+    )
+    list_filter = (Step.interrogation.field.name,)
     inlines = (StepOptionInline,)
 
 
@@ -77,7 +86,7 @@ class StepAttemptInline(admin.TabularInline):
     model = StepAttempt
     extra = 0
     can_delete = False
-    readonly_fields = ('option',)
+    readonly_fields = (StepAttempt.option.field.name,)
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -85,13 +94,24 @@ class StepAttemptInline(admin.TabularInline):
 
 @admin.register(StepAnswer)
 class StepAnswerAdmin(admin.ModelAdmin):
-    list_display = ('user', 'step', 'attempts', 'is_solved', 'points')
+    list_display = (
+        StepAnswer.user.field.name,
+        StepAnswer.step.field.name,
+        'attempts',
+        'is_solved',
+        'points',
+    )
     inlines = (StepAttemptInline,)
 
     def get_queryset(self, request):
+        step = StepAnswer.step.field.name
+        tries = StepAnswer.tries.rel.name
         return (
             super()
             .get_queryset(request)
-            .select_related('user', 'step__interrogation')
-            .prefetch_related('tries__option')
+            .select_related(
+                StepAnswer.user.field.name,
+                f'{step}__{Step.interrogation.field.name}',
+            )
+            .prefetch_related(f'{tries}__{StepAttempt.option.field.name}')
         )

@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
 from cases.forms import ConfidenceForm
-from cases.models import Case, Category, Verdict
+from cases.models import Case, Category, Confidence, Option, Verdict
 
 __all__ = ('CaseDetailView', 'CaseListView')
 
@@ -25,9 +25,8 @@ class CaseListView(ListView):
         return None
 
     def get_queryset(self):
-        cases = (
-            Case.objects.published().select_related('category').order_by('id')
-        )
+        cases = Case.objects.published().order_by(Case.id.field.name)
+        cases = cases.select_related(Case.category.field.name)
         current = self.get_current_category()
         if current:
             cases = cases.filter(category_id=current)
@@ -39,10 +38,14 @@ class CaseListView(ListView):
         correct = set()
         wrong = set()
         if self.request.user.is_authenticated:
+            option = Verdict.option.field.name
             results = Verdict.objects.filter(
                 user=self.request.user,
                 case__in=context['cases'],
-            ).values_list('case_id', 'option__is_correct')
+            ).values_list(
+                Verdict.case.field.attname,
+                f'{option}__{Option.is_correct.field.name}',
+            )
 
             for case_id, is_correct in results:
                 if is_correct:
@@ -64,20 +67,23 @@ class CaseDetailView(DetailView):
     def get_queryset(self):
         return (
             Case.objects.published()
-            .select_related('category')
-            .prefetch_related('options')
+            .select_related(Case.category.field.name)
+            .prefetch_related(Case.options.rel.name)
         )
 
     def get_verdict(self):
         if not self.request.user.is_authenticated:
             return None
 
-        return (
-            Verdict.objects.filter(user=self.request.user, case=self.object)
-            .select_related('option__trap')
-            .prefetch_related('confidences__option')
-            .first()
-        )
+        option = Verdict.option.field.name
+        confidences = Verdict.confidences.rel.name
+        verdicts = Verdict.objects.filter(
+            user=self.request.user,
+            case=self.object,
+        ).select_related(f'{option}__{Option.trap.field.name}')
+        return verdicts.prefetch_related(
+            f'{confidences}__{Confidence.option.field.name}',
+        ).first()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -93,7 +99,8 @@ class CaseDetailView(DetailView):
 
     def get_next_case(self):
         cases = Case.objects.published().exclude(pk=self.object.pk)
-        cases = cases.exclude(verdicts__user=self.request.user).order_by('id')
+        cases = cases.exclude(verdicts__user=self.request.user)
+        cases = cases.order_by(Case.id.field.name)
         return cases.filter(pk__gt=self.object.pk).first() or cases.first()
 
     def post(self, request, *args, **kwargs):

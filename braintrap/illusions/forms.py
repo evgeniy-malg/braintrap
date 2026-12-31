@@ -12,11 +12,14 @@ def __dir__():
 class AnswerForm(forms.ModelForm):
     class Meta:
         model = IllusionAnswer
-        fields = ('option',)
+        fields = (IllusionAnswer.option.field.name,)
         error_messages = {
-            'option': {'required': 'Выбери один вариант.'},
+            IllusionAnswer.option.field.name: {
+                'required': 'Выбери один вариант.',
+            },
         }
 
     def __init__(self, *args, illusion, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['option'].queryset = illusion.options.all()
+        option = IllusionAnswer.option.field.name
+        self.fields[option].queryset = illusion.options.all()

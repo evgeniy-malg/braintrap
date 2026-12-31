@@ -12,13 +12,14 @@ def __dir__():
 
 
 def home(request):
-    cases = Case.objects.published().order_by('id')
+    cases = Case.objects.published().order_by(Case.id.field.name)
     cases_count = cases.count()
 
     case_of_day = None
     if cases_count:
         index = timezone.localdate().toordinal() % cases_count
-        case_of_day = cases.select_related('category')[index]
+        cases = cases.select_related(Case.category.field.name)
+        case_of_day = cases[index]
 
     context = {
         'case_of_day': case_of_day,
@@ -28,7 +29,7 @@ def home(request):
     if request.user.is_authenticated:
         context['day_verdict'] = (
             Verdict.objects.filter(user=request.user, case=case_of_day)
-            .select_related('option')
+            .select_related(Verdict.option.field.name)
             .first()
         )
 

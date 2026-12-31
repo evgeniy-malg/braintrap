@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 
 from stats.models import StatGuess, StatQuestion
 
@@ -9,29 +10,42 @@ def __dir__():
     return __all__
 
 
+User = get_user_model()
+
+
 @admin.register(StatQuestion)
 class StatQuestionAdmin(admin.ModelAdmin):
     list_display = (
-        'title',
-        'prompt',
-        'actual_percent',
-        'is_published',
-        'order',
+        StatQuestion.title.field.name,
+        StatQuestion.prompt.field.name,
+        StatQuestion.actual_percent.field.name,
+        StatQuestion.is_published.field.name,
+        StatQuestion.order.field.name,
     )
-    list_editable = ('actual_percent', 'is_published', 'order')
-    list_filter = ('is_published',)
-    search_fields = ('title', 'prompt', 'source')
+    list_editable = (
+        StatQuestion.actual_percent.field.name,
+        StatQuestion.is_published.field.name,
+        StatQuestion.order.field.name,
+    )
+    list_filter = (StatQuestion.is_published.field.name,)
+    search_fields = (
+        StatQuestion.title.field.name,
+        StatQuestion.prompt.field.name,
+        StatQuestion.source.field.name,
+    )
 
 
 @admin.register(StatGuess)
 class StatGuessAdmin(admin.ModelAdmin):
     list_display = (
-        'user',
-        'kind',
-        'target_id',
-        'guess',
-        'actual',
-        'created_at',
+        StatGuess.user.field.name,
+        StatGuess.kind.field.name,
+        StatGuess.target_id.field.name,
+        StatGuess.guess.field.name,
+        StatGuess.actual.field.name,
+        StatGuess.created_at.field.name,
     )
-    list_filter = ('kind',)
-    search_fields = ('user__username',)
+    list_filter = (StatGuess.kind.field.name,)
+    search_fields = (
+        f'{StatGuess.user.field.name}__{User.username.field.name}',
+    )

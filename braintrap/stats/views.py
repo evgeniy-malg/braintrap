@@ -5,7 +5,7 @@ from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from cases.models import Confidence, Verdict
+from cases.models import Confidence, Option, Verdict
 from stats.models import StatGuess, StatQuestion
 from stats.schemas import TrapStat
 from stats.services import (
@@ -31,18 +31,20 @@ def profile_view(request):
     solved_count = get_solved_count(user)
     accuracy = round(solved_count / total_count * 100) if total_count else 0
 
+    option = Confidence.option.field.name
+    trap_id = f'{option}__{Option.trap.field.attname}'
     conf_qs = (
         Confidence.objects.filter(
             verdict__user=user,
             option__trap__isnull=False,
         )
-        .values('option__trap_id')
+        .values(trap_id)
         .annotate(
-            avg_conf=Avg('value'),
-            shown=Count('id'),
+            avg_conf=Avg(Confidence.value.field.name),
+            shown=Count(Confidence.id.field.name),
         )
     )
-    stats_by_trap = {row['option__trap_id']: row for row in conf_qs}
+    stats_by_trap = {row[trap_id]: row for row in conf_qs}
 
     trap_stats = []
 
