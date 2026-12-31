@@ -11,10 +11,20 @@ def __dir__():
 
 @admin.register(ShopItem)
 class ShopItemAdmin(admin.ModelAdmin):
-    list_display = ('name', 'kind', 'price', 'css_class')
-    list_filter = ('kind',)
+    list_display = (
+        ShopItem.name.field.name,
+        ShopItem.kind.field.name,
+        ShopItem.price.field.name,
+        ShopItem.css_class.field.name,
+    )
+    list_filter = (ShopItem.kind.field.name,)
 
 
 @admin.register(Purchase)
 class PurchaseAdmin(admin.ModelAdmin):
-    list_display = ('user', 'item', 'price', 'is_equipped')
+    list_display = (
+        Purchase.user.field.name,
+        Purchase.item.field.name,
+        Purchase.price.field.name,
+        Purchase.is_equipped.field.name,
+    )

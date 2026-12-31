@@ -34,9 +34,9 @@ class OptionFormSet(BaseInlineFormSet):
 
             changed = set(form.changed_data)
             if form.cleaned_data.get('DELETE') or changed & {
-                'is_correct',
-                'trap',
-                'letter',
+                Option.is_correct.field.name,
+                Option.trap.field.name,
+                Option.letter.field.name,
             }:
                 raise ValidationError(LOCKED_MESSAGE)
 
@@ -52,17 +52,19 @@ class OptionFormSet(BaseInlineFormSet):
         if len(options) != 4:
             raise ValidationError('Нужно ровно 4 варианта.')
 
-        correct = [option for option in options if option['is_correct']]
+        is_correct = Option.is_correct.field.name
+        trap = Option.trap.field.name
+        correct = [option for option in options if option[is_correct]]
         if len(correct) != 1:
             raise ValidationError('Верный вариант должен быть ровно один.')
 
         for option in options:
-            if option['is_correct'] and option['trap']:
+            if option[is_correct] and option[trap]:
                 raise ValidationError(
                     'У верного варианта не должно быть ловушки.',
                 )
 
-            if not option['is_correct'] and not option['trap']:
+            if not option[is_correct] and not option[trap]:
                 raise ValidationError(
                     'У неверного варианта нужна ловушка.',
                 )
@@ -77,15 +79,23 @@ class OptionInline(admin.TabularInline):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'icon', 'description')
+    list_display = (
+        Category.name.field.name,
+        Category.icon.field.name,
+        Category.description.field.name,
+    )
 
 
 @admin.register(Case)
 class CaseAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'is_published')
-    list_select_related = ('category',)
-    list_editable = ('is_published',)
-    list_filter = ('category',)
+    list_display = (
+        Case.title.field.name,
+        Case.category.field.name,
+        Case.is_published.field.name,
+    )
+    list_select_related = (Case.category.field.name,)
+    list_editable = (Case.is_published.field.name,)
+    list_filter = (Case.category.field.name,)
     inlines = (OptionInline,)
 
 
@@ -105,16 +115,21 @@ class ConfidenceFormSet(BaseInlineFormSet):
             return
 
         expected_ids = set(
-            self.instance.case.options.values_list('id', flat=True),
+            self.instance.case.options.values_list(
+                Option.id.field.name,
+                flat=True,
+            ),
         )
-        actual_ids = {row['option'].id for row in rows if row.get('option')}
+        option = Confidence.option.field.name
+        value = Confidence.value.field.name
+        actual_ids = {row[option].id for row in rows if row.get(option)}
 
         if len(rows) != 4 or actual_ids != expected_ids:
             raise ValidationError(
                 'Нужны проценты для всех 4 вариантов выбранного дела.',
             )
 
-        values = [row['value'] for row in rows]
+        values = [row[value] for row in rows]
         if sum(values) != 100:
             raise ValidationError('Сумма уверенности должна быть ровно 100%.')
 
@@ -125,7 +140,7 @@ class ConfidenceFormSet(BaseInlineFormSet):
                 'чем у каждого из остальных.',
             )
 
-        leader = max(rows, key=lambda row: row['value'])['option']
+        leader = max(rows, key=lambda row: row[value])[option]
         if self.instance.option_id and leader.id != self.instance.option_id:
             raise ValidationError(
                 'Выбранный вариант вердикта должен совпадать '
@@ -149,16 +164,29 @@ class ConfidenceInline(admin.TabularInline):
 
 @admin.register(Verdict)
 class VerdictAdmin(admin.ModelAdmin):
-    list_display = ('user', 'case', 'option', 'score')
-    list_select_related = ('user', 'case', 'option')
+    list_display = (
+        Verdict.user.field.name,
+        Verdict.case.field.name,
+        Verdict.option.field.name,
+        'score',
+    )
+    list_select_related = (
+        Verdict.user.field.name,
+        Verdict.case.field.name,
+        Verdict.option.field.name,
+    )
     inlines = (ConfidenceInline,)
 
     def get_queryset(self, request):
-        confidences = Confidence.objects.select_related('option')
+        confidences = Confidence.objects.select_related(
+            Confidence.option.field.name,
+        )
         return (
             super()
             .get_queryset(request)
-            .prefetch_related(Prefetch('confidences', queryset=confidences))
+            .prefetch_related(
+                Prefetch(Verdict.confidences.rel.name, queryset=confidences),
+            )
         )
 
     def has_add_permission(self, request):

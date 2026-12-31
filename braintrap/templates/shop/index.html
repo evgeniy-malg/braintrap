@@ -53,16 +53,19 @@
                     {% if card.equipped and card.item.price == 0 %}
                       <span class="shop-state">Надето</span>
                     {% elif card.equipped %}
-                      <button type="submit" name="action" value="unequip" class="shop-button">Снять</button>
+                      <button type="submit"
+                              name="action"
+                              value="{{ actions.UNEQUIP }}"
+                              class="shop-button">Снять</button>
                     {% elif card.owned %}
                       <button type="submit"
                               name="action"
-                              value="equip"
+                              value="{{ actions.EQUIP }}"
                               class="shop-button shop-button-main">Надеть</button>
                     {% elif card.item.price <= balance %}
                       <button type="submit"
                               name="action"
-                              value="buy"
+                              value="{{ actions.BUY }}"
                               class="shop-button shop-button-main">Купить · {{ card.item.price }} XP</button>
                     {% else %}
                       <span class="shop-state shop-state-locked">

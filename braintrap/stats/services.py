@@ -9,7 +9,7 @@ __all__ = (
 from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Q
 
-from cases.models import Verdict
+from cases.models import Confidence, Verdict
 from shop.services import get_looks
 from stats.models import StatGuess, StatQuestion
 from stats.schemas import Guess, players_adapter, Question
@@ -76,15 +76,18 @@ def get_rank_info(solved_count):
 
 
 def get_players(users_qs):
+    verdicts = User.verdicts.rel.name
+    confidences = Verdict.confidences.rel.name
+    value = Confidence.value.field.name
     annotated = users_qs.annotate(
-        total_verdicts=Count('verdicts', distinct=True),
+        total_verdicts=Count(verdicts, distinct=True),
         solved_count=Count(
-            'verdicts',
+            verdicts,
             filter=Q(verdicts__option__is_correct=True),
             distinct=True,
         ),
         avg_confidence=Avg(
-            'verdicts__confidences__value',
+            f'{verdicts}__{confidences}__{value}',
             filter=Q(verdicts__confidences__option__is_correct=True),
         ),
     ).filter(total_verdicts__gt=0)
@@ -125,12 +128,14 @@ def get_leaderboards_context(user, limit=10):
     if user.is_authenticated:
         friend_ids = list(
             Friendship.objects.filter(user=user).values_list(
-                'friend_id',
+                Friendship.friend.field.attname,
                 flat=True,
             ),
         )
         friends_list = list(
-            User.objects.filter(id__in=friend_ids).order_by('username'),
+            User.objects.filter(id__in=friend_ids).order_by(
+                User.username.field.name,
+            ),
         )
         scopes['friends'] = User.objects.filter(id__in=[*friend_ids, user.id])
 
@@ -207,7 +212,7 @@ def get_spy_room_context(current_user, selected_key=None):
 
     friend_ids = set(
         Friendship.objects.filter(user=current_user).values_list(
-            'friend_id',
+            Friendship.friend.field.attname,
             flat=True,
         ),
     )
@@ -218,7 +223,7 @@ def get_spy_room_context(current_user, selected_key=None):
         all_q_guesses = StatGuess.objects.filter(
             kind=current_q.kind,
             target_id=current_q.target_id,
-        ).select_related('user')
+        ).select_related(StatGuess.user.field.name)
 
         for g in all_q_guesses:
             guess = Guess.model_validate(g)
@@ -242,7 +247,7 @@ def get_spy_room_context(current_user, selected_key=None):
         user_id__in=target_user_ids,
         kind=StatGuess.Kind.LIFE,
         target_id__in=target_ids,
-    ).select_related('user')
+    ).select_related(StatGuess.user.field.name)
 
     by_user = {}
 

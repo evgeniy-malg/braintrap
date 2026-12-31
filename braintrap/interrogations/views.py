@@ -2,7 +2,12 @@ from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from interrogations.models import Interrogation, StepAnswer, StepAttempt
+from interrogations.models import (
+    Interrogation,
+    Step,
+    StepAnswer,
+    StepAttempt,
+)
 
 __all__ = ('interrogation_detail', 'interrogation_list')
 
@@ -11,22 +16,29 @@ def __dir__():
     return __all__
 
 
+def get_answers(user):
+    tries = StepAnswer.tries.rel.name
+    return (
+        StepAnswer.objects.filter(user=user)
+        .select_related(StepAnswer.step.field.name)
+        .prefetch_related(f'{tries}__{StepAttempt.option.field.name}')
+    )
+
+
 def interrogation_list(request):
     interrogations = list(
         Interrogation.objects.filter(is_published=True).annotate(
-            suspects_count=Count('suspects', distinct=True),
-            steps_count=Count('steps', distinct=True),
+            suspects_count=Count(
+                Interrogation.suspects.rel.name,
+                distinct=True,
+            ),
+            steps_count=Count(Interrogation.steps.rel.name, distinct=True),
         ),
     )
 
     progress = {}
     if request.user.is_authenticated:
-        answers = (
-            StepAnswer.objects.filter(user=request.user)
-            .select_related('step')
-            .prefetch_related('tries__option')
-        )
-        for answer in answers:
+        for answer in get_answers(request.user):
             item = progress.setdefault(
                 answer.step.interrogation_id,
                 {'points': 0, 'done': 0},
@@ -48,18 +60,17 @@ def interrogation_list(request):
 
 
 def get_next_interrogation(user, interrogation):
-    answers = StepAnswer.objects.filter(user=user).prefetch_related(
-        'tries__option',
-    )
     finished = {}
-    for answer in answers.select_related('step'):
+    for answer in get_answers(user):
         if answer.is_finished:
             key = answer.step.interrogation_id
             finished[key] = finished.get(key, 0) + 1
 
     candidates = Interrogation.objects.filter(is_published=True)
     candidates = candidates.exclude(pk=interrogation.pk)
-    candidates = candidates.annotate(steps_count=Count('steps')).order_by('id')
+    candidates = candidates.annotate(
+        steps_count=Count(Interrogation.steps.rel.name),
+    ).order_by(Interrogation.id.field.name)
     unfinished = [
         item
         for item in candidates
@@ -73,11 +84,12 @@ def get_next_interrogation(user, interrogation):
 
 
 def interrogation_detail(request, pk):
+    steps_name = Interrogation.steps.rel.name
     interrogation = get_object_or_404(
         Interrogation.objects.prefetch_related(
-            'suspects',
-            'evidence',
-            'steps__options',
+            Interrogation.suspects.rel.name,
+            Interrogation.evidence.rel.name,
+            f'{steps_name}__{Step.options.rel.name}',
         ),
         pk=pk,
         is_published=True,
@@ -86,10 +98,7 @@ def interrogation_detail(request, pk):
 
     answers = {}
     if request.user.is_authenticated:
-        user_answers = StepAnswer.objects.filter(
-            user=request.user,
-            step__in=steps,
-        ).prefetch_related('tries__option')
+        user_answers = get_answers(request.user).filter(step__in=steps)
         answers = {answer.step_id: answer for answer in user_answers}
 
     rows = []

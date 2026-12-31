@@ -19,8 +19,8 @@ def illusion_list(request):
     if request.user.is_authenticated:
         answers = IllusionAnswer.objects.filter(user=request.user)
         for illusion_id, is_correct in answers.values_list(
-            'illusion_id',
-            'is_correct',
+            IllusionAnswer.illusion.field.attname,
+            IllusionAnswer.is_correct.field.name,
         ):
             if is_correct:
                 correct.add(illusion_id)
@@ -34,7 +34,7 @@ def illusion_list(request):
 def illusion_detail(request, pk):
     illusion = get_object_or_404(
         Illusion.objects.filter(is_published=True).prefetch_related(
-            'options',
+            Illusion.options.rel.name,
         ),
         pk=pk,
     )
@@ -44,7 +44,7 @@ def illusion_detail(request, pk):
 
     answer = (
         IllusionAnswer.objects.filter(user=request.user, illusion=illusion)
-        .select_related('option')
+        .select_related(IllusionAnswer.option.field.name)
         .first()
     )
     data = request.POST if request.method == 'POST' else None

@@ -2,9 +2,9 @@ __all__ = ('get_balance', 'get_earned_xp', 'get_look', 'get_looks')
 
 from django.db.models import Sum
 
-from cases.models import Verdict
+from cases.models import Confidence, Verdict
 from illusions.models import IllusionAnswer
-from interrogations.models import StepAnswer
+from interrogations.models import StepAnswer, StepAttempt
 from shop.models import Purchase, ShopItem
 
 
@@ -21,18 +21,20 @@ DEFAULT_LOOK = {
 
 
 def get_earned_xp(user):
+    confidences = Verdict.confidences.rel.name
     verdicts = Verdict.objects.filter(user=user).prefetch_related(
-        'confidences__option',
+        f'{confidences}__{Confidence.option.field.name}',
     )
     cases_xp = sum(verdict.score for verdict in verdicts) // 10
 
+    tries = StepAnswer.tries.rel.name
     answers = StepAnswer.objects.filter(user=user).prefetch_related(
-        'tries__option',
+        f'{tries}__{StepAttempt.option.field.name}',
     )
     interrogations_xp = sum(answer.points for answer in answers)
 
     illusions_xp = IllusionAnswer.objects.filter(user=user).aggregate(
-        total=Sum('xp'),
+        total=Sum(IllusionAnswer.xp.field.name),
     )['total']
 
     return cases_xp + interrogations_xp + (illusions_xp or 0)
@@ -40,7 +42,7 @@ def get_earned_xp(user):
 
 def get_balance(user):
     spent = Purchase.objects.filter(user=user).aggregate(
-        total=Sum('price'),
+        total=Sum(Purchase.price.field.name),
     )['total']
     return get_earned_xp(user) - (spent or 0)
 
@@ -50,7 +52,7 @@ def get_looks(user_ids):
     equipped = Purchase.objects.filter(
         user_id__in=user_ids,
         is_equipped=True,
-    ).select_related('item')
+    ).select_related(Purchase.item.field.name)
 
     for purchase in equipped:
         item = purchase.item

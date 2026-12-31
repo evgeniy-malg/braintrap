@@ -11,5 +11,5 @@ def __dir__():
 
 @admin.register(Trap)
 class TrapAdmin(admin.ModelAdmin):
-    list_display = ('name', 'icon')
-    search_fields = ('name',)
+    list_display = (Trap.name.field.name, Trap.icon.field.name)
+    search_fields = (Trap.name.field.name,)
